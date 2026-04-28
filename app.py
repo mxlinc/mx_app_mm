@@ -27,16 +27,24 @@ ADMIN_TOKEN = os.environ.get('ADMIN_TOKEN', 'Yabu18300381Neole1x!').strip()
 # Environment-based path configuration
 ENVIRONMENT = os.environ.get('ENVIRONMENT', 'local')  # 'local' or 'render'
 
-# Base paths by environment
+# Base paths by environment - PACKS
 BASE_PATHS = {
     'local': r'C:\OneDrive--MEInc\OneDrive\0000 - Montessori Online\000-PUBLISHED',
     'render': '/data/packs'
 }
 
+# Base paths by environment - PDFs
+BASE_PATHS_PDF = {
+    'local': r'C:\OneDrive--MEInc\OneDrive\0000 - Montessori Online\pdfs',
+    'render': '/data/pdf'
+}
+
 BASE_PATH = BASE_PATHS.get(ENVIRONMENT, BASE_PATHS['local'])
+BASE_PATH_PDF = BASE_PATHS_PDF.get(ENVIRONMENT, BASE_PATHS_PDF['local'])
 
 logger.info(f"Environment: {ENVIRONMENT}")
-logger.info(f"Base path: {BASE_PATH}")
+logger.info(f"Base path (packs): {BASE_PATH}")
+logger.info(f"Base path (pdfs): {BASE_PATH_PDF}")
 
 # Allowed file extensions for packages
 ALLOWED_EXTENSIONS = {
@@ -113,24 +121,22 @@ def is_allowed_file(filename):
     """Check if file has allowed extension"""
     return Path(filename).suffix.lower() in ALLOWED_EXTENSIONS
 
-# Serve static packages
-@app.route('/packages/<path:filename>')
-def serve_package(filename):
-    """Serve package files with validation - serves index.html for directories"""
+def _serve_file(filename, base_path, file_type='package'):
+    """Internal helper to serve files with validation - serves index.html for directories"""
     try:
         # Security: Prevent directory traversal
         if '..' in filename or filename.startswith('/'):
             logger.warning(f"Attempted path traversal: {filename}")
             return jsonify({'error': 'Invalid file path'}), 400
         
-        # Resolve the full path using BASE_PATH
-        file_path = Path(BASE_PATH) / filename
+        # Resolve the full path using base_path
+        file_path = Path(base_path) / filename
         
-        # Additional security: Ensure the path is still within BASE_PATH
+        # Additional security: Ensure the path is still within base_path
         try:
-            file_path.resolve().relative_to(Path(BASE_PATH).resolve())
+            file_path.resolve().relative_to(Path(base_path).resolve())
         except ValueError:
-            logger.warning(f"Attempted path outside BASE_PATH: {filename}")
+            logger.warning(f"Attempted path outside base_path: {filename}")
             return jsonify({'error': 'Invalid file path'}), 400
         
         # Check if path is a directory
@@ -159,12 +165,24 @@ def serve_package(filename):
             logger.warning(f"File not found: {filename}")
             return jsonify({'error': 'File not found'}), 404
         
-        logger.info(f"Serving package: {filename}")
+        logger.info(f"Serving {file_type}: {filename}")
         return send_from_directory(str(file_path.parent), file_path.name)
     
     except Exception as e:
-        logger.error(f"Error serving package {filename}: {str(e)}")
+        logger.error(f"Error serving {file_type} {filename}: {str(e)}")
         return jsonify({'error': 'Error serving file'}), 500
+
+# Serve static packages (packs)
+@app.route('/packages/pack/<path:filename>')
+def serve_package(filename):
+    """Serve pack files from packs directory"""
+    return _serve_file(filename, BASE_PATH, 'pack')
+
+# Serve static packages (PDFs)
+@app.route('/packages/pdf/<path:filename>')
+def serve_pdf(filename):
+    """Serve PDF files from pdfs directory"""
+    return _serve_file(filename, BASE_PATH_PDF, 'pdf')
 
 @app.route('/')
 def index():
@@ -251,7 +269,7 @@ def get_files(subject, topic):
         file_list = [{
             'w_file': f.w_file,
             'w_display': f.w_display,
-            'path': f'{subject}/{topic}/{f.w_file}'
+            'path': f'{w_type}/{subject}/{topic}/{f.w_file}'
         } for f in files]
         
         return jsonify({'files': file_list}), 200
