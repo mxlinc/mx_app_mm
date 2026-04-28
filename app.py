@@ -173,7 +173,7 @@ def _serve_file(filename, base_path, file_type='package'):
         return jsonify({'error': 'Error serving file'}), 500
 
 # Serve static packages (packs)
-@app.route('/packages/pack/<path:filename>')
+@app.route('/packages/packs/<path:filename>')
 def serve_package(filename):
     """Serve pack files from packs directory"""
     return _serve_file(filename, BASE_PATH, 'pack')
@@ -225,7 +225,7 @@ def get_subjects():
         if not validate_token(token):
             return jsonify({'error': 'Unauthorized'}), 401
         
-        w_type = request.args.get('w_type', 'pack').strip()
+        w_type = request.args.get('w_type', 'packs').strip()
         subjects = db.session.query(MmWork.w_sub).filter(MmWork.w_type == w_type).distinct().all()
         return jsonify({'subjects': [s[0] for s in subjects if s[0]]}), 200
     except Exception as e:
@@ -240,7 +240,7 @@ def get_topics(subject):
         if not validate_token(token):
             return jsonify({'error': 'Unauthorized'}), 401
         
-        w_type = request.args.get('w_type', 'pack').strip()
+        w_type = request.args.get('w_type', 'packs').strip()
         topics = db.session.query(MmWork.w_topic).filter(
             MmWork.w_sub == subject,
             MmWork.w_type == w_type
@@ -259,7 +259,7 @@ def get_files(subject, topic):
         if not validate_token(token):
             return jsonify({'error': 'Unauthorized'}), 401
         
-        w_type = request.args.get('w_type', 'pack').strip()
+        w_type = request.args.get('w_type', 'packs').strip()
         files = db.session.query(MmWork).filter(
             MmWork.w_sub == subject,
             MmWork.w_topic == topic,
@@ -383,7 +383,7 @@ ADMIN_DASHBOARD_HTML = '''
         // ===== PACKS PANEL =====
         async function updatePackSubjects() {
             try {
-                const res = await fetch(`/api/subjects?token=${token}&w_type=pack`);
+                const res = await fetch(`/api/subjects?token=${token}&w_type=packs`);
                 const data = await res.json();
                 const select = document.getElementById('packSubject');
                 
@@ -408,7 +408,7 @@ ADMIN_DASHBOARD_HTML = '''
             if (!subject) return;
             
             try {
-                const res = await fetch(`/api/topics/${subject}?token=${token}&w_type=pack`);
+                const res = await fetch(`/api/topics/${subject}?token=${token}&w_type=packs`);
                 const data = await res.json();
                 
                 data.topics.forEach(topic => {
@@ -435,7 +435,7 @@ ADMIN_DASHBOARD_HTML = '''
             fileList.innerHTML = '<p class="loading">Loading files...</p>';
             
             try {
-                const res = await fetch(`/api/files/${subject}/${topic}?token=${token}&w_type=pack`);
+                const res = await fetch(`/api/files/${subject}/${topic}?token=${token}&w_type=packs`);
                 const data = await res.json();
                 
                 if (data.files.length === 0) {
