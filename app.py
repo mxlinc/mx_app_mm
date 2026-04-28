@@ -179,8 +179,8 @@ def serve_package(filename):
     return _serve_file(filename, BASE_PATH, 'pack')
 
 # Serve static packages (PDFs)
-@app.route('/packages/pdf/<path:filename>')
-def serve_pdf(filename):
+@app.route('/packages/pdfs/<path:filename>')
+def serve_pdfs(filename):
     """Serve PDF files from pdfs directory"""
     return _serve_file(filename, BASE_PATH_PDF, 'pdf')
 
