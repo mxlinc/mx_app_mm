@@ -36,7 +36,7 @@ BASE_PATHS = {
 # Base paths by environment - PDFs
 BASE_PATHS_PDF = {
     'local': r'C:\OneDrive--MEInc\OneDrive\0000 - Montessori Online\pdfs',
-    'render': '/data/pdf'
+    'render': '/data/pdfs'
 }
 
 BASE_PATH = BASE_PATHS.get(ENVIRONMENT, BASE_PATHS['local'])
@@ -458,7 +458,7 @@ ADMIN_DASHBOARD_HTML = '''
         // ===== PDFS PANEL =====
         async function updatePdfSubjects() {
             try {
-                const res = await fetch(`/api/subjects?token=${token}&w_type=pdf`);
+                const res = await fetch(`/api/subjects?token=${token}&w_type=pdfs`);
                 const data = await res.json();
                 const select = document.getElementById('pdfSubject');
                 
@@ -483,7 +483,7 @@ ADMIN_DASHBOARD_HTML = '''
             if (!subject) return;
             
             try {
-                const res = await fetch(`/api/topics/${subject}?token=${token}&w_type=pdf`);
+                const res = await fetch(`/api/topics/${subject}?token=${token}&w_type=pdfs`);
                 const data = await res.json();
                 
                 data.topics.forEach(topic => {
@@ -510,7 +510,7 @@ ADMIN_DASHBOARD_HTML = '''
             fileList.innerHTML = '<p class="loading">Loading files...</p>';
             
             try {
-                const res = await fetch(`/api/files/${subject}/${topic}?token=${token}&w_type=pdf`);
+                const res = await fetch(`/api/files/${subject}/${topic}?token=${token}&w_type=pdfs`);
                 const data = await res.json();
                 
                 if (data.files.length === 0) {
