@@ -22,7 +22,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Admin token (should be moved to environment variable)
-ADMIN_TOKEN = os.environ.get('ADMIN_TOKEN', 'your-secret-token-here').strip()
+ADMIN_TOKEN = os.environ.get('ADMIN_TOKEN', 'Yabu18300381Neole1x!').strip()
 
 # Environment-based path configuration
 ENVIRONMENT = os.environ.get('ENVIRONMENT', 'local')  # 'local' or 'render'
