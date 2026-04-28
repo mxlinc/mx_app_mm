@@ -201,13 +201,14 @@ def admin():
 
 @app.route('/api/subjects', methods=['GET'])
 def get_subjects():
-    """Get unique w_sub values (English, Math, etc.)"""
+    """Get unique w_sub values (English, Math, etc.) filtered by w_type"""
     try:
         token = request.args.get('token', '').strip()
         if not validate_token(token):
             return jsonify({'error': 'Unauthorized'}), 401
         
-        subjects = db.session.query(MmWork.w_sub).distinct().all()
+        w_type = request.args.get('w_type', 'pack').strip()
+        subjects = db.session.query(MmWork.w_sub).filter(MmWork.w_type == w_type).distinct().all()
         return jsonify({'subjects': [s[0] for s in subjects if s[0]]}), 200
     except Exception as e:
         logger.error(f"Error fetching subjects: {str(e)}")
@@ -215,14 +216,16 @@ def get_subjects():
 
 @app.route('/api/topics/<subject>', methods=['GET'])
 def get_topics(subject):
-    """Get unique w_topic values for a given subject"""
+    """Get unique w_topic values for a given subject, filtered by w_type"""
     try:
         token = request.args.get('token', '').strip()
         if not validate_token(token):
             return jsonify({'error': 'Unauthorized'}), 401
         
+        w_type = request.args.get('w_type', 'pack').strip()
         topics = db.session.query(MmWork.w_topic).filter(
-            MmWork.w_sub == subject
+            MmWork.w_sub == subject,
+            MmWork.w_type == w_type
         ).distinct().all()
         
         return jsonify({'topics': [t[0] for t in topics if t[0]]}), 200
@@ -232,15 +235,17 @@ def get_topics(subject):
 
 @app.route('/api/files/<subject>/<topic>', methods=['GET'])
 def get_files(subject, topic):
-    """Get w_file entries for a given subject and topic"""
+    """Get w_file entries for a given subject and topic, filtered by w_type"""
     try:
         token = request.args.get('token', '').strip()
         if not validate_token(token):
             return jsonify({'error': 'Unauthorized'}), 401
         
+        w_type = request.args.get('w_type', 'pack').strip()
         files = db.session.query(MmWork).filter(
             MmWork.w_sub == subject,
-            MmWork.w_topic == topic
+            MmWork.w_topic == topic,
+            MmWork.w_type == w_type
         ).all()
         
         file_list = [{
@@ -309,20 +314,20 @@ ADMIN_DASHBOARD_HTML = '''
                 <h2>📚 Montessori Packs</h2>
                 <div class="panel-content">
                     <div class="form-group">
-                        <label for="subject">Subject:</label>
-                        <select id="subject" onchange="updateTopics()">
+                        <label for="packSubject">Subject:</label>
+                        <select id="packSubject" onchange="updatePackTopics()">
                             <option value="">-- Select Subject --</option>
                         </select>
                     </div>
                     
                     <div class="form-group">
-                        <label for="topic">Topic:</label>
-                        <select id="topic" onchange="updateFiles()" disabled>
+                        <label for="packTopic">Topic:</label>
+                        <select id="packTopic" onchange="updatePackFiles()" disabled>
                             <option value="">-- Select Topic --</option>
                         </select>
                     </div>
                     
-                    <div id="fileList" class="file-list">
+                    <div id="packFileList" class="file-list">
                         <p class="placeholder">Select a subject and topic to view files</p>
                     </div>
                 </div>
@@ -332,7 +337,23 @@ ADMIN_DASHBOARD_HTML = '''
             <div class="panel">
                 <h2>📄 Montessori PDFs</h2>
                 <div class="panel-content">
-                    <p class="placeholder">PDF management coming soon...</p>
+                    <div class="form-group">
+                        <label for="pdfSubject">Subject:</label>
+                        <select id="pdfSubject" onchange="updatePdfTopics()">
+                            <option value="">-- Select Subject --</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pdfTopic">Topic:</label>
+                        <select id="pdfTopic" onchange="updatePdfFiles()" disabled>
+                            <option value="">-- Select Topic --</option>
+                        </select>
+                    </div>
+                    
+                    <div id="pdfFileList" class="file-list">
+                        <p class="placeholder">Select a subject and topic to view files</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -341,11 +362,12 @@ ADMIN_DASHBOARD_HTML = '''
     <script>
         const token = new URLSearchParams(window.location.search).get('token');
         
-        async function updateSubjects() {
+        // ===== PACKS PANEL =====
+        async function updatePackSubjects() {
             try {
-                const res = await fetch(`/api/subjects?token=${token}`);
+                const res = await fetch(`/api/subjects?token=${token}&w_type=pack`);
                 const data = await res.json();
-                const select = document.getElementById('subject');
+                const select = document.getElementById('packSubject');
                 
                 data.subjects.forEach(subject => {
                     const option = document.createElement('option');
@@ -354,21 +376,21 @@ ADMIN_DASHBOARD_HTML = '''
                     select.appendChild(option);
                 });
             } catch (e) {
-                console.error('Error loading subjects:', e);
+                console.error('Error loading pack subjects:', e);
             }
         }
         
-        async function updateTopics() {
-            const subject = document.getElementById('subject').value;
-            const topicSelect = document.getElementById('topic');
+        async function updatePackTopics() {
+            const subject = document.getElementById('packSubject').value;
+            const topicSelect = document.getElementById('packTopic');
             topicSelect.innerHTML = '<option value="">-- Select Topic --</option>';
             topicSelect.disabled = !subject;
-            document.getElementById('fileList').innerHTML = '<p class="placeholder">Select a topic to view files</p>';
+            document.getElementById('packFileList').innerHTML = '<p class="placeholder">Select a topic to view files</p>';
             
             if (!subject) return;
             
             try {
-                const res = await fetch(`/api/topics/${subject}?token=${token}`);
+                const res = await fetch(`/api/topics/${subject}?token=${token}&w_type=pack`);
                 const data = await res.json();
                 
                 data.topics.forEach(topic => {
@@ -378,14 +400,14 @@ ADMIN_DASHBOARD_HTML = '''
                     topicSelect.appendChild(option);
                 });
             } catch (e) {
-                console.error('Error loading topics:', e);
+                console.error('Error loading pack topics:', e);
             }
         }
         
-        async function updateFiles() {
-            const subject = document.getElementById('subject').value;
-            const topic = document.getElementById('topic').value;
-            const fileList = document.getElementById('fileList');
+        async function updatePackFiles() {
+            const subject = document.getElementById('packSubject').value;
+            const topic = document.getElementById('packTopic').value;
+            const fileList = document.getElementById('packFileList');
             
             if (!subject || !topic) {
                 fileList.innerHTML = '<p class="placeholder">Select a topic to view files</p>';
@@ -395,7 +417,7 @@ ADMIN_DASHBOARD_HTML = '''
             fileList.innerHTML = '<p class="loading">Loading files...</p>';
             
             try {
-                const res = await fetch(`/api/files/${subject}/${topic}?token=${token}`);
+                const res = await fetch(`/api/files/${subject}/${topic}?token=${token}&w_type=pack`);
                 const data = await res.json();
                 
                 if (data.files.length === 0) {
@@ -411,12 +433,88 @@ ADMIN_DASHBOARD_HTML = '''
                 `).join('');
             } catch (e) {
                 fileList.innerHTML = `<div class="error">Error loading files: ${e.message}</div>`;
-                console.error('Error loading files:', e);
+                console.error('Error loading pack files:', e);
             }
         }
         
-        // Initialize
-        updateSubjects();
+        // ===== PDFS PANEL =====
+        async function updatePdfSubjects() {
+            try {
+                const res = await fetch(`/api/subjects?token=${token}&w_type=pdf`);
+                const data = await res.json();
+                const select = document.getElementById('pdfSubject');
+                
+                data.subjects.forEach(subject => {
+                    const option = document.createElement('option');
+                    option.value = subject;
+                    option.textContent = subject.charAt(0).toUpperCase() + subject.slice(1);
+                    select.appendChild(option);
+                });
+            } catch (e) {
+                console.error('Error loading PDF subjects:', e);
+            }
+        }
+        
+        async function updatePdfTopics() {
+            const subject = document.getElementById('pdfSubject').value;
+            const topicSelect = document.getElementById('pdfTopic');
+            topicSelect.innerHTML = '<option value="">-- Select Topic --</option>';
+            topicSelect.disabled = !subject;
+            document.getElementById('pdfFileList').innerHTML = '<p class="placeholder">Select a topic to view files</p>';
+            
+            if (!subject) return;
+            
+            try {
+                const res = await fetch(`/api/topics/${subject}?token=${token}&w_type=pdf`);
+                const data = await res.json();
+                
+                data.topics.forEach(topic => {
+                    const option = document.createElement('option');
+                    option.value = topic;
+                    option.textContent = topic;
+                    topicSelect.appendChild(option);
+                });
+            } catch (e) {
+                console.error('Error loading PDF topics:', e);
+            }
+        }
+        
+        async function updatePdfFiles() {
+            const subject = document.getElementById('pdfSubject').value;
+            const topic = document.getElementById('pdfTopic').value;
+            const fileList = document.getElementById('pdfFileList');
+            
+            if (!subject || !topic) {
+                fileList.innerHTML = '<p class="placeholder">Select a topic to view files</p>';
+                return;
+            }
+            
+            fileList.innerHTML = '<p class="loading">Loading files...</p>';
+            
+            try {
+                const res = await fetch(`/api/files/${subject}/${topic}?token=${token}&w_type=pdf`);
+                const data = await res.json();
+                
+                if (data.files.length === 0) {
+                    fileList.innerHTML = '<p class="placeholder">No files found for this topic</p>';
+                    return;
+                }
+                
+                fileList.innerHTML = data.files.map(file => `
+                    <div class="file-item">
+                        <a href="/packages/${file.path}" target="_blank">${file.w_display}</a>
+                        <div class="file-name">${file.w_file}</div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                fileList.innerHTML = `<div class="error">Error loading files: ${e.message}</div>`;
+                console.error('Error loading PDF files:', e);
+            }
+        }
+        
+        // Initialize both panels
+        updatePackSubjects();
+        updatePdfSubjects();
     </script>
 </body>
 </html>
