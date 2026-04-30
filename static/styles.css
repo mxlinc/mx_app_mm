@@ -1040,14 +1040,25 @@ body {
     .work-item {
         padding: 12px 0;
         min-height: 44px;
+        align-items: flex-start;
+    }
+
+    /* Stack name above date on mobile */
+    .work-item-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
     }
 
     .work-item-name {
-        font-size: 0.95em;
+        font-size: 0.88em;
+        line-height: 1.3;
     }
 
     .work-item-meta {
         font-size: 11px;
+        margin-top: 0;
+        color: #aaa;
     }
 
     /* Subject sections inside folder */
