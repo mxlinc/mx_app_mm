@@ -1,0 +1,13 @@
+{# Subject section for folder pages (student/teacher view) #}
+<div class="subject-section {{ section_class }}">
+    <div class="section-title">{{ section_title }}</div>
+    {% if work_items %}
+        <div class="work-list">
+            {% for work in work_items %}
+                {% include "components/work_item_folder.html" %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-message">No Work Assigned</div>
+    {% endif %}
+</div>

@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}Users Management - Montessori Manager{% endblock %}
+
+{% block content %}
+
+<div class="student-heading">
+    <h2>User Management</h2>
+    <div class="heading-buttons">
+        <button class="action-btn" onclick="window.location.href='/admin?token=' + new URLSearchParams(window.location.search).get('token')">Repository</button>
+        <button class="create-btn" onclick="openCreateModal()">+ Create New</button>
+    </div>
+</div>
+
+<div class="users-content">
+    <div id="usersList">
+        <p class="loading">Loading users...</p>
+    </div>
+</div>
+
+{# Create User Modal #}
+<div id="createModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">Create New User</div>
+        <div class="modal-field">
+            <label for="folderSelect">Folder:</label>
+            <select id="folderSelect" onchange="handleFolderChange()">
+                <option value="">-- Select Existing Folder --</option>
+            </select>
+            <input type="text" id="newFolderInput" placeholder="Or enter new folder name" style="display: none; margin-top: 8px;">
+        </div>
+        <div class="modal-field">
+            <label for="newStudent">Student Name:</label>
+            <input type="text" id="newStudent" placeholder="e.g., Student Name">
+        </div>
+        <div class="modal-actions">
+            <button class="modal-btn modal-btn-cancel" onclick="closeCreateModal()">Cancel</button>
+            <button class="modal-btn modal-btn-save" onclick="saveNewUser()">Create</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const token = new URLSearchParams(window.location.search).get('token');
+    
+    async function loadUsers() {
+        try {
+            const res = await fetch(`/api/users?token=${token}`);
+            const data = await res.json();
+            
+            if (!res.ok) {
+                document.getElementById('usersList').innerHTML = `<div class="error">Error loading users: ${data.error}</div>`;
+                return;
+            }
+            
+            if (!data.users || data.users.length === 0) {
+                document.getElementById('usersList').innerHTML = '<div class="empty-state"><p>No users found</p></div>';
+                return;
+            }
+            
+            // Separate teachers and independent students
+            const teachers = {};
+            const independentStudents = [];
+            
+            data.users.forEach(user => {
+                if (user.folder === user.student) {
+                    // Independent student
+                    independentStudents.push(user);
+                } else {
+                    // This user's folder is a teacher
+                    if (!teachers[user.folder]) {
+                        teachers[user.folder] = [];
+                    }
+                    teachers[user.folder].push(user);
+                }
+            });
+            
+            let html = '';
+            
+            // Render independent students first (with collapsible panel)
+            if (independentStudents.length > 0) {
+                html += `
+                    <div class="section independent-section">
+                        <div class="section-header" onclick="toggleCollapse(this)">
+                            <h3><span class="collapse-arrow">▼</span>Students</h3>
+                        </div>
+                        <div class="students-list">
+                            ${independentStudents.map(user => `
+                                <div class="student-item">
+                                    <div class="student-info">
+                                        <a href="/assign?token=${token}&folder=${encodeURIComponent(user.folder)}&student=${encodeURIComponent(user.student)}" class="student-name-link">${user.student}</a>
+                                    </div>
+                                    <div class="student-actions">
+                                        <span class="copy-link" onclick="copyToken('${user.folder_token}', this)">📋 Copy Token</span>
+                                        <button class="delete-btn" title="Delete student" onclick="deleteUser(${user.folder_id})">✕</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Render teachers and their students below
+            Object.entries(teachers).forEach(([teacherFolder, students]) => {
+                const teacherToken = students[0].folder_token;
+                html += `
+                    <div class="section teacher-section">
+                        <div class="section-header" onclick="toggleCollapse(this)">
+                            <h3><span class="collapse-arrow">▼</span>${teacherFolder}</h3>
+                            <div class="teacher-meta">
+                                <span class="copy-link" onclick="event.stopPropagation(); copyToken('${teacherToken}', this)">📋 Copy Token</span>
+                            </div>
+                        </div>
+                        <div class="teacher-students-list">
+                            ${students.map(user => `
+                                <div class="teacher-student-item">
+                                    <a href="/assign?token=${token}&folder=${encodeURIComponent(user.folder)}&student=${encodeURIComponent(user.student)}" class="student-name-link">${user.student}</a>
+                                    <div class="student-actions">
+                                        <button class="delete-btn" title="Delete student" onclick="deleteUser(${user.folder_id})">✕</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('usersList').innerHTML = html;
+        } catch (e) {
+            document.getElementById('usersList').innerHTML = `<div class="error">Error: ${e.message}</div>`;
+            console.error('Error loading users:', e);
+        }
+    }
+    
+    function copyToken(token, element) {
+        const fullUrl = 'https://mx-app-mm.onrender.com/folder/' + token;
+        navigator.clipboard.writeText(fullUrl).then(() => {
+            const originalText = element.textContent;
+            element.textContent = 'Copied!';
+            setTimeout(() => {
+                element.textContent = originalText;
+            }, 2000);
+        }).catch(() => {
+            alert('Failed to copy token');
+        });
+    }
+    
+    function toggleCollapse(headerElement) {
+        const header = headerElement;
+        const studentsList = headerElement.nextElementSibling;
+        header.classList.toggle('collapsed');
+        studentsList.classList.toggle('collapsed');
+    }
+    
+    async function deleteUser(folderId) {
+        if (!confirm('Are you sure you want to delete this user?')) {
+            return;
+        }
+        
+        try {
+            const res = await fetch(`/api/users/${folderId}?token=${token}`, {
+                method: 'DELETE'
+            });
+            
+            const data = await res.json();
+            
+            if (res.ok) {
+                loadUsers();
+            } else {
+                alert('Error deleting user: ' + (data.error || 'Unknown error'));
+            }
+        } catch (e) {
+            alert('Error: ' + e.message);
+            console.error('Error deleting user:', e);
+        }
+    }
+    
+    function openCreateModal() {
+        document.getElementById('folderSelect').value = '';
+        document.getElementById('newFolderInput').value = '';
+        document.getElementById('newFolderInput').style.display = 'none';
+        document.getElementById('newStudent').value = '';
+        
+        loadFoldersForModal();
+        document.getElementById('createModal').classList.add('show');
+    }
+    
+    function closeCreateModal() {
+        document.getElementById('createModal').classList.remove('show');
+    }
+    
+    async function loadFoldersForModal() {
+        try {
+            const res = await fetch(`/api/users?token=${token}`);
+            const data = await res.json();
+            const folders = [...new Set(data.users.map(u => u.folder))];
+            
+            const select = document.getElementById('folderSelect');
+            select.innerHTML = '<option value="">-- Select Existing Folder --</option><option value="_new">+ Create New Folder</option>';
+            folders.sort().forEach(folder => {
+                select.innerHTML += `<option value="${folder}">${folder}</option>`;
+            });
+        } catch (e) {
+            console.error('Error loading folders:', e);
+        }
+    }
+    
+    function handleFolderChange() {
+        const select = document.getElementById('folderSelect');
+        const newFolderInput = document.getElementById('newFolderInput');
+        
+        if (select.value === '_new') {
+            newFolderInput.style.display = 'block';
+            newFolderInput.value = '';
+            newFolderInput.focus();
+        } else {
+            newFolderInput.style.display = 'none';
+        }
+    }
+    
+    async function saveNewUser() {
+        let folder = document.getElementById('folderSelect').value;
+        const student = document.getElementById('newStudent').value.trim();
+        
+        if (folder === '_new') {
+            folder = document.getElementById('newFolderInput').value.trim();
+        }
+        
+        if (!folder || !student) {
+            alert('Please fill in all fields');
+            return;
+        }
+        
+        try {
+            const res = await fetch(`/api/users?token=${token}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ folder, student })
+            });
+            
+            if (res.ok) {
+                closeCreateModal();
+                loadUsers();
+            } else {
+                const data = await res.json();
+                alert('Error creating user: ' + (data.error || 'Unknown error'));
+            }
+        } catch (e) {
+            console.error('Error:', e);
+            alert('Error: ' + e.message);
+        }
+    }
+    
+    // Load users on page load
+    document.addEventListener('DOMContentLoaded', loadUsers);
+</script>
+{% endblock %}

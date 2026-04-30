@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Folder - Montessori Manager{% endblock %}
+
+{% block content %}
+
+{# Single Student View #}
+{% if is_single_student %}
+    <div class="student-heading">
+        <h2>Learning Resources for {{ student }}</h2>
+    </div>
+    
+    <div class="content">
+        {% set section_title = 'English' %}
+        {% set section_class = 'english-section' %}
+        {% set work_items = english_work %}
+        {% include "components/section_folder.html" %}
+        
+        {% set section_title = 'Math' %}
+        {% set section_class = 'math-section' %}
+        {% set work_items = math_work %}
+        {% include "components/section_folder.html" %}
+    </div>
+
+{# Teacher/Group View #}
+{% else %}
+    <div class="student-heading">
+        <h2>Teaching Resources for {{ folder_name }}</h2>
+    </div>
+    
+    {% if students %}
+        <div class="students-container">
+            {% for student_group in students %}
+                <div class="teacher-section">
+                    <div class="section-header" onclick="toggleStudentPanel(this)">
+                        <span class="collapse-arrow">▶</span>
+                        <h3>{{ student_group.student }}</h3>
+                    </div>
+                    <div class="student-content">
+                        {% set section_title = 'English' %}
+                        {% set section_class = 'english-section' %}
+                        {% set work_items = student_group.english_work %}
+                        {% include "components/section_folder.html" %}
+                        
+                        {% set section_title = 'Math' %}
+                        {% set section_class = 'math-section' %}
+                        {% set work_items = student_group.math_work %}
+                        {% include "components/section_folder.html" %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-students-message">No Student Added</div>
+    {% endif %}
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function toggleStudentPanel(headerElement) {
+        const content = headerElement.nextElementSibling;
+        headerElement.classList.toggle('collapsed');
+        content.classList.toggle('collapsed');
+    }
+    
+    const folderToken = '{{ folder_token }}';
+    
+    async function trackAndOpen(folderId, wId, path) {
+        try {
+            await fetch(`/api/folder-work/${folderId}/${wId}/view?token=${folderToken}`, {
+                method: 'POST'
+            }).catch(err => console.error('Error tracking view:', err));
+            
+            window.open(`/packages/${path}`, '_blank');
+        } catch (error) {
+            console.error('Error:', error);
+            window.open(`/packages/${path}`, '_blank');
+        }
+    }
+</script>
+{% endblock %}

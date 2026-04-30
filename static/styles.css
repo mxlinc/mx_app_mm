@@ -1,0 +1,963 @@
+/* Global Styles */
+* { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+}
+
+body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    background: #f5f5f0; 
+    min-height: 100vh; 
+    padding: 20px; 
+}
+
+.container { 
+    max-width: 1200px; 
+    margin: 0 auto; 
+}
+
+/* ============= HEADER ============= */
+.header { 
+    background: rgba(252, 239, 230); 
+    color: #2c3e50; 
+    padding: 15px 30px; 
+    margin: 20px -20px 30px -20px; 
+    display: flex; 
+    justify-content: flex-start; 
+    align-items: center; 
+    gap: 20px; 
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
+}
+
+.header-branding { 
+    flex: 1; 
+}
+
+.header h1 { 
+    font-size: 1.3em; 
+    margin: 0; 
+    font-weight: 600; 
+    border-bottom: 2px solid #2c3e50; 
+    padding-bottom: 8px; 
+}
+
+.header-punchline { 
+    font-style: italic; 
+    color: #8B1538; 
+    font-family: 'Georgia', serif; 
+    font-size: 0.95em; 
+    margin: 8px 0 0 0; 
+    font-weight: 500; 
+}
+
+.header-right { 
+    display: flex; 
+    align-items: center; 
+    gap: 10px; 
+    margin-left: auto; 
+}
+
+.header-logo { 
+    height: 60px; 
+    object-fit: contain; 
+}
+
+/* ============= BUTTONS ============= */
+.show-users-btn,
+.action-btn {
+    background: #2c3e50; 
+    color: white; 
+    border: none; 
+    padding: 8px 16px; 
+    border-radius: 5px; 
+    font-weight: 600; 
+    cursor: pointer; 
+    font-size: 0.95em; 
+    transition: background 0.2s;
+}
+
+.show-users-btn:hover,
+.action-btn:hover:not(:disabled) {
+    background: #1a252f; 
+}
+
+
+
+.action-btn-delete {
+    background: #2c3e50;
+    color: white;
+}
+
+.action-btn-delete:hover:not(:disabled) {
+    background: #1a252f;
+}
+
+.action-btn-move {
+    background: #2c3e50;
+    color: white;
+}
+
+.action-btn-move:hover:not(:disabled) {
+    background: #1a252f;
+}
+
+/* ============= HEADINGS ============= */
+.student-heading { 
+    background: linear-gradient(135deg, rgba(44, 62, 80, 0.08) 0%, rgba(139, 21, 56, 0.05) 100%);
+    padding: 25px 30px; 
+    border-radius: 0; 
+    margin: 20px -20px 30px -20px; 
+    border-bottom: 1px solid rgba(44, 62, 80, 0.1);
+    box-shadow: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.student-heading h2 { 
+    color: #2c3e50;
+    font-size: 1.5em; 
+    margin: 0; 
+    font-weight: 600;
+    flex: 1;
+}
+
+.student-heading .folder-name { 
+    color: #8B1538; 
+    font-weight: 600; 
+}
+
+.student-heading .student-name { 
+    color: #000; 
+    font-weight: 400; 
+}
+
+.student-heading p { 
+    color: #666; 
+    margin-top: 8px; 
+    font-size: 1.05em; 
+}
+
+/* ============= SECTIONS (DASHBOARD, CONTENT, ETC) ============= */
+.dashboard { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 30px; 
+    width: 100%; 
+    margin: 0 -20px; 
+    padding: 0 30px; 
+}
+
+.panel { 
+    background: rgb(239, 247, 255); 
+    border-radius: 10px; 
+    padding: 30px; 
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+}
+
+.panel h2 { 
+    color: #2c3e50; 
+    margin-bottom: 20px; 
+    font-size: 1.6em; 
+    font-weight: 700; 
+}
+
+.panel-content { 
+    margin-top: 20px; 
+}
+
+.content { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 30px; 
+    width: 100%; 
+    padding: 0; 
+    margin: 0; 
+}
+
+.sections-container { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 25px; 
+    width: 100%; 
+    margin: 0 -20px; 
+    padding: 0 30px; 
+}
+
+.section { 
+    border-radius: 10px; 
+    padding: 25px; 
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
+}
+
+.section.english { 
+    background: white; 
+    border-left: 5px solid #2c3e50; 
+}
+
+.section.math { 
+    background: white; 
+    border-left: 5px solid #2c3e50; 
+}
+
+.section-header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    margin-bottom: 20px; 
+}
+
+.section-header h3 { 
+    font-size: 1.4em; 
+    font-weight: 700; 
+    margin: 0; 
+    color: #2c3e50; 
+}
+
+.section-actions { 
+    display: flex; 
+    gap: 15px; 
+}
+
+.add-link { 
+    color: #8B1538; 
+    text-decoration: none; 
+    cursor: pointer; 
+    font-weight: 600; 
+    font-size: 0.9em; 
+    white-space: nowrap; 
+}
+
+.add-link:hover { 
+    text-decoration: underline; 
+}
+
+/* ============= USERS PAGE SPECIFIC ============= */
+.users-content {
+    background: white;
+    border-radius: 10px;
+    padding: 30px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    width: 100%;
+    margin: 0 -20px;
+    padding-left: 30px;
+    padding-right: 30px;
+}
+
+.folder-content {
+    background: white;
+    border-radius: 10px;
+    padding: 30px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    width: 100%;
+    margin: 0 -20px;
+    padding-left: 30px;
+    padding-right: 30px;
+}
+
+.content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.content-header h2 {
+    color: #2c3e50;
+    font-size: 1.6em;
+    margin: 0;
+}
+
+.create-btn {
+    background: #2c3e50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.95em;
+    transition: background 0.2s;
+}
+
+.create-btn:hover {
+    background: #1a252f;
+}
+
+.heading-buttons {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.teacher-section {
+    margin-bottom: 30px;
+}
+
+.teacher-section .section-header {
+    background: rgb(239, 247, 255);
+    border-bottom: 2px solid #2c3e50;
+    padding: 12px;
+    margin: 0 0 15px 0;
+    border-radius: 5px;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.teacher-section .section-header h3 {
+    color: #8B1538;
+    font-size: 1.2em;
+    font-weight: 600;
+    margin: 0;
+}
+
+.teacher-section .section-header .collapse-arrow {
+    font-size: 1em;
+    transition: transform 0.2s ease;
+    display: inline-block;
+    margin-right: 8px;
+}
+
+.teacher-section .section-header.collapsed .collapse-arrow {
+    transform: rotate(-90deg);
+}
+
+.teacher-meta {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.teacher-students-list {
+    max-height: 1000px;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    margin-top: 0;
+    padding: 15px;
+    background: white;
+}
+
+.teacher-students-list.collapsed {
+    max-height: 0;
+    padding: 0;
+}
+
+.teacher-student-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+.teacher-student-item:last-child {
+    border-bottom: none;
+}
+
+.independent-section {
+    margin-bottom: 30px;
+}
+
+.independent-section .section-header {
+    background: rgb(239, 247, 255);
+    border-bottom: 2px solid #2c3e50;
+    padding: 12px;
+    margin: 0;
+    border-radius: 5px;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+}
+
+.independent-section .section-header h3 {
+    color: #8B1538;
+    font-size: 1.2em;
+    font-weight: 600;
+    margin: 0;
+}
+
+.independent-section .section-header .collapse-arrow {
+    font-size: 1em;
+    transition: transform 0.2s ease;
+    display: inline-block;
+    margin-right: 8px;
+    color: #2c3e50;
+}
+
+.independent-section .section-header.collapsed .collapse-arrow {
+    transform: rotate(-90deg);
+}
+
+.students-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 1000px;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    padding: 15px;
+}
+
+.students-list.collapsed {
+    max-height: 0;
+    padding: 0;
+}
+
+.copy-link {
+    color: #2c3e50;
+    text-decoration: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85em;
+    white-space: nowrap;
+    transition: color 0.2s;
+}
+
+.copy-link:hover {
+    text-decoration: underline;
+    color: #1a252f;
+}
+
+.student-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    background: #f9f9f9;
+    border-radius: 5px;
+    border-left: 4px solid #2c3e50;
+}
+
+.student-item:hover {
+    background: #f0f0f0;
+}
+
+.student-info {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex: 1;
+}
+
+.student-name-link {
+    font-weight: 600;
+    color: #2c3e50;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.student-name-link:hover {
+    text-decoration: underline;
+    color: #1a252f;
+}
+
+.student-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.action-link {
+    color: #2c3e50;
+    text-decoration: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9em;
+}
+
+.action-link:hover {
+    text-decoration: underline;
+}
+
+.delete-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2em;
+    color: #e74c3c;
+    padding: 0;
+}
+
+.delete-btn:hover {
+    color: #c0392b;
+}
+
+/* ============= SUBJECT SECTIONS (Folder pages) ============= */
+.subject-section {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.english-section {
+    border-left: 5px solid #2c3e50;
+    padding-left: 20px;
+}
+
+.math-section {
+    border-left: 5px solid #2c3e50;
+    padding-left: 20px;
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 15px;
+    color: #2c3e50;
+}
+
+/* ============= WORK ITEMS ============= */
+.work-list { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 10px; 
+}
+
+.work-item { 
+    padding: 10px 0; 
+    border-bottom: 1px solid rgba(0,0,0,0.05); 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    font-size: 1.1em; 
+    cursor: pointer;
+}
+
+.work-item:last-child { 
+    border-bottom: none; 
+}
+
+.work-item-content { 
+    display: flex; 
+    align-items: center; 
+    gap: 10px; 
+    flex: 1; 
+}
+
+.work-item-checkbox { 
+    width: 18px; 
+    height: 18px; 
+    cursor: pointer; 
+}
+
+.work-item-icon { 
+    font-size: 1.2em; 
+    min-width: 20px; 
+    flex-shrink: 0;
+}
+
+.work-item-name { 
+    color: #2c3e50; 
+    text-decoration: none; 
+    font-weight: 600; 
+    font-size: 1em; 
+    flex: 1;
+}
+
+.work-item-name:hover { 
+    text-decoration: underline; 
+}
+
+.work-item-meta { 
+    font-size: 12px; 
+    color: #999; 
+    margin-top: 4px;
+}
+
+.empty-state { 
+    color: #999; 
+    padding: 12px 0; 
+    text-align: center; 
+    font-style: italic; 
+    font-size: 0.9em; 
+}
+
+.empty-message {
+    text-align: center;
+    color: #999;
+    padding: 40px 20px;
+    font-style: italic;
+}
+
+.placeholder { 
+    color: #999; 
+    font-style: italic; 
+    padding: 8px 0; 
+    text-align: center; 
+    font-size: 0.9em;
+}
+
+/* ============= STUDENT GROUP (Folder teacher view) ============= */
+.students-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.student-group {
+    background: rgb(239, 247, 255);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.student-header {
+    background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
+    color: white;
+    padding: 15px 25px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.student-content {
+    padding: 25px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    width: 100%;
+    max-height: 1000px;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+
+.student-content.collapsed {
+    max-height: 0;
+    padding: 0;
+}
+
+/* ============= FOLDER PAGE TEACHER SECTION ============= */
+.teacher-section {
+    margin-bottom: 20px;
+}
+
+.teacher-section .section-header {
+    background: rgb(239, 247, 255);
+    border-bottom: 2px solid #2c3e50;
+    padding: 12px;
+    margin: 0;
+    border-radius: 5px;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+}
+
+.teacher-section .section-header h3 {
+    color: #8B1538;
+    font-size: 1.1em;
+    font-weight: 600;
+    margin: 0;
+}
+
+.teacher-section .section-header .collapse-arrow {
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+    display: inline-block;
+    color: #2c3e50;
+    font-weight: bold;
+}
+
+.teacher-section .section-header.collapsed .collapse-arrow {
+    transform: rotate(-90deg);
+}
+
+.teacher-section .student-content {
+    max-height: 1000px;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    padding: 25px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    width: 100%;
+}
+
+.teacher-section .student-content.collapsed {
+    max-height: 0;
+    padding: 0;
+}
+
+/* ============= FORMS & MODALS ============= */
+.form-group { 
+    margin-bottom: 20px; 
+}
+
+.form-group label { 
+    display: block; 
+    margin-bottom: 8px; 
+    color: #333; 
+    font-weight: 600; 
+}
+
+.form-group select { 
+    width: 100%; 
+    padding: 10px; 
+    border: 2px solid #ddd; 
+    border-radius: 5px; 
+    font-size: 1em; 
+}
+
+.form-group select:focus { 
+    outline: none; 
+    border-color: #2c3e50; 
+}
+
+.file-list { 
+    margin-top: 15px; 
+    max-height: 500px; 
+    overflow-y: auto; 
+}
+
+.file-item { 
+    padding: 6px 0; 
+    border-bottom: 1px solid #eee; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    font-size: 0.95em; 
+}
+
+.file-item:last-child { 
+    border-bottom: none; 
+}
+
+.file-item a { 
+    color: #2c3e50; 
+    text-decoration: none; 
+}
+
+.file-item a:hover { 
+    text-decoration: underline; 
+}
+
+.file-actions { 
+    display: flex; 
+    gap: 8px; 
+    align-items: center; 
+}
+
+.edit-btn { 
+    background: none; 
+    border: none; 
+    cursor: pointer; 
+    color: #2c3e50; 
+    font-size: 1.1em; 
+    padding: 0; 
+}
+
+.edit-btn:hover { 
+    color: #1a252f; 
+}
+
+.modal { 
+    display: none; 
+    position: fixed; 
+    z-index: 1000; 
+    left: 0; 
+    top: 0; 
+    width: 100%; 
+    height: 100%; 
+    background-color: rgba(0,0,0,0.5); 
+}
+
+.modal.show { 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+}
+
+.modal-content { 
+    background-color: white; 
+    padding: 30px; 
+    border-radius: 10px; 
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3); 
+    max-width: 500px; 
+    width: 90%; 
+}
+
+.modal-header { 
+    font-size: 1.3em; 
+    color: #2c3e50; 
+    margin-bottom: 20px; 
+    font-weight: 600; 
+}
+
+.modal-field { 
+    margin-bottom: 15px; 
+}
+
+.modal-field label { 
+    display: block; 
+    margin-bottom: 8px; 
+    color: #333; 
+    font-weight: 600; 
+    font-size: 0.9em; 
+}
+
+.modal-field input,
+.modal-field textarea,
+.modal-field select { 
+    width: 100%; 
+    padding: 10px; 
+    border: 1px solid #ddd; 
+    border-radius: 5px; 
+    font-family: inherit; 
+    font-size: 0.95em; 
+}
+
+.modal-field input[readonly] { 
+    background-color: #f5f5f5; 
+    color: #999; 
+    cursor: not-allowed; 
+}
+
+.modal-field input[readonly]:focus { 
+    outline: none; 
+    border-color: #ddd; 
+    box-shadow: none; 
+}
+
+.modal-field input:focus,
+.modal-field textarea:focus,
+.modal-field select:focus { 
+    outline: none; 
+    border-color: #2c3e50; 
+    box-shadow: 0 0 0 2px rgba(44, 62, 80, 0.1); 
+}
+
+.modal-actions { 
+    display: flex; 
+    gap: 10px; 
+    justify-content: flex-end; 
+    margin-top: 20px; 
+}
+
+.modal-btn { 
+    padding: 10px 20px; 
+    border: none; 
+    border-radius: 5px; 
+    cursor: pointer; 
+    font-weight: 600; 
+    font-size: 0.95em; 
+}
+
+.modal-btn-save { 
+    background: #2c3e50; 
+    color: white; 
+}
+
+.modal-btn-save:hover { 
+    background: #1a252f; 
+}
+
+.modal-btn-save:disabled { 
+    background: #ccc; 
+    cursor: not-allowed; 
+}
+
+.modal-btn-cancel { 
+    background: #e0e0e0; 
+    color: #333; 
+}
+
+.modal-btn-cancel:hover { 
+    background: #d0d0d0; 
+}
+
+/* ============= MESSAGES & STATES ============= */
+.loading { 
+    color: #999; 
+    font-size: 0.9em; 
+}
+
+.error { 
+    color: #e74c3c; 
+    background: #fadbd8; 
+    padding: 10px; 
+    border-radius: 5px; 
+    margin: 10px 0; 
+}
+
+.success { 
+    color: #27ae60; 
+    background: #d5f4e6; 
+    padding: 10px; 
+    border-radius: 5px; 
+    margin: 10px 0; 
+}
+
+.no-students-message {
+    text-align: center;
+    color: #999;
+    padding: 40px;
+    font-style: italic;
+}
+
+/* ============= ACTION BUTTONS ============= */
+.action-buttons { 
+    display: none; 
+    gap: 15px;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.action-buttons.visible {
+    display: flex;
+}
+
+/* ============= RESPONSIVE ============= */
+@media (max-width: 1000px) {
+    .sections-container { 
+        grid-template-columns: 1fr; 
+    }
+    .section-header { 
+        flex-direction: column; 
+        align-items: flex-start; 
+    }
+    .section-actions { 
+        margin-top: 12px; 
+    }
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+    .content {
+        grid-template-columns: 1fr;
+    }
+    .student-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) { 
+    .dashboard { 
+        grid-template-columns: 1fr; 
+    }
+    .content {
+        grid-template-columns: 1fr;
+    }
+    .student-content {
+        grid-template-columns: 1fr;
+    }
+    .header h1 { 
+        font-size: 1.1em; 
+    }
+    .header-punchline {
+        font-size: 0.85em;
+    }
+}

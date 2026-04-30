@@ -1,0 +1,480 @@
+{% extends "base.html" %}
+
+{% block title %}Assignment - Montessori Manager{% endblock %}
+
+{% block content %}
+
+<div class="student-heading">
+    <div style="flex: 1;">
+        {% if folder != student %}
+            <h2>Setup Work for {{ folder }} / {{ student }}</h2>
+        {% else %}
+            <h2>Setup Work for {{ student }}</h2>
+        {% endif %}
+    </div>
+    
+    <div class="heading-buttons">
+        <button class="action-btn" onclick="window.location.href='/users?token=' + new URLSearchParams(window.location.search).get('token')">← Back to Users</button>
+    </div>
+    
+    <div class="action-buttons" id="actionButtons">
+        <button class="action-btn action-btn-delete" id="globalDeleteBtn" onclick="deleteAllSelected()">Delete</button>
+        <button class="action-btn action-btn-move" id="globalMoveBtn" onclick="openMoveModal()">Move/Copy</button>
+    </div>
+</div>
+
+<div class="sections-container">
+    <div class="section english">
+        <div class="section-header">
+            <h3>English</h3>
+            <div class="section-actions">
+                <a href="#" onclick="event.preventDefault(); openAddModal('english', 'packs')" class="add-link">+ add pack</a>
+                <a href="#" onclick="event.preventDefault(); openAddModal('english', 'pdfs')" class="add-link">+ add pdf</a>
+            </div>
+        </div>
+        <div id="englishContent">
+            <p class="placeholder">Loading assignments...</p>
+        </div>
+    </div>
+    
+    <div class="section math">
+        <div class="section-header">
+            <h3>Math</h3>
+            <div class="section-actions">
+                <a href="#" onclick="event.preventDefault(); openAddModal('math', 'packs')" class="add-link">+ add pack</a>
+                <a href="#" onclick="event.preventDefault(); openAddModal('math', 'pdfs')" class="add-link">+ add pdf</a>
+            </div>
+        </div>
+        <div id="mathContent">
+            <p class="placeholder">Loading assignments...</p>
+        </div>
+    </div>
+</div>
+
+{# Add Pack Modal #}
+<div id="addPackModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">Add Pack</div>
+        <div class="modal-field">
+            <label for="packTopicSelect">Topic:</label>
+            <select id="packTopicSelect" onchange="updatePackFiles()">
+                <option value="">-- Select Topic --</option>
+            </select>
+        </div>
+        <div class="modal-field">
+            <label for="packFileSelect">File:</label>
+            <select id="packFileSelect" onchange="updatePackFileSelection()" disabled>
+                <option value="">-- Select File --</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button class="modal-btn modal-btn-cancel" onclick="closeAddModal()">Cancel</button>
+            <button class="modal-btn modal-btn-save" id="addPackBtn" onclick="addWorkToFolder('pack')" disabled>Add Pack</button>
+        </div>
+    </div>
+</div>
+
+{# Add PDF Modal #}
+<div id="addPdfModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">Add PDF</div>
+        <div class="modal-field">
+            <label for="pdfTopicSelect">Topic:</label>
+            <select id="pdfTopicSelect" onchange="updatePdfFiles()">
+                <option value="">-- Select Topic --</option>
+            </select>
+        </div>
+        <div class="modal-field">
+            <label for="pdfFileSelect">File:</label>
+            <select id="pdfFileSelect" onchange="updatePdfFileSelection()" disabled>
+                <option value="">-- Select File --</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button class="modal-btn modal-btn-cancel" onclick="closeAddModal()">Cancel</button>
+            <button class="modal-btn modal-btn-save" id="addPdfBtn" onclick="addWorkToFolder('pdf')" disabled>Add PDF</button>
+        </div>
+    </div>
+</div>
+
+{# Move/Copy Modal #}
+<div id="moveModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">Move / Copy Assignment</div>
+        <div class="modal-field">
+            <label for="moveFolderSelect">Folder:</label>
+            <select id="moveFolderSelect" onchange="updateMoveStudents()">
+                <option value="">-- Select Folder --</option>
+            </select>
+        </div>
+        <div class="modal-field">
+            <label for="moveStudentSelect">Student:</label>
+            <select id="moveStudentSelect" onchange="updateMoveCopyButtons()" disabled>
+                <option value="">-- Select Student --</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button class="modal-btn modal-btn-cancel" onclick="closeMoveModal()">Cancel</button>
+            <button class="modal-btn modal-btn-save" id="copyBtn" onclick="performMoveOrCopy('copy')" disabled>Copy</button>
+            <button class="modal-btn modal-btn-save" id="moveBtn" onclick="performMoveOrCopy('move')" disabled>Move</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const token = '{{ token }}';
+    const folderId = {{ folder_id }};
+    const folder = '{{ folder }}';
+    const student = '{{ student }}';
+    const isSingleStudent = folder === student;
+    let currentSubject = '';
+    let currentType = '';
+    let allWorks = {};
+    let selectedWorkIds = { english: [], math: [] };
+    let allFolders = [];
+    let moveSubject = '';
+    
+    async function loadFolderWork() {
+        try {
+            const res = await fetch(`/api/folder-work/${folderId}?token=${token}`);
+            const data = await res.json();
+            
+            if (!res.ok) {
+                console.error('Error loading works:', data);
+                return;
+            }
+            
+            const worksByTypeAndSubject = {};
+            
+            data.works.forEach(work => {
+                const key = `${work.w_type}_${work.w_sub}`;
+                if (!worksByTypeAndSubject[key]) {
+                    worksByTypeAndSubject[key] = [];
+                }
+                worksByTypeAndSubject[key].push(work);
+            });
+            
+            allWorks = worksByTypeAndSubject;
+            renderSections();
+        } catch (e) {
+            console.error('Error loading folder work:', e);
+        }
+    }
+    
+    function renderSections() {
+        renderSubject('english');
+        renderSubject('math');
+    }
+    
+    function getTypeIcon(workType) {
+        return workType === 'packs' ? '📦' : '📄';
+    }
+    
+    function renderSubject(subject) {
+        const contentId = subject === 'english' ? 'englishContent' : 'mathContent';
+        const content = document.getElementById(contentId);
+        
+        const packKey = `packs_${subject}`;
+        const pdfKey = `pdfs_${subject}`;
+        
+        const allSubjectWorks = [];
+        
+        if (allWorks[packKey]) {
+            allWorks[packKey].forEach(work => {
+                allSubjectWorks.push({ ...work, icon: '📦' });
+            });
+        }
+        
+        if (allWorks[pdfKey]) {
+            allWorks[pdfKey].forEach(work => {
+                allSubjectWorks.push({ ...work, icon: '📄' });
+            });
+        }
+        
+        let html = '';
+        
+        if (allSubjectWorks.length === 0) {
+            html = '<div class="empty-state">No assignments yet</div>';
+        } else {
+            html = '<div class="work-list">';
+            allSubjectWorks.forEach(work => {
+                const path = `${work.w_type}/${work.w_sub}/${work.w_topic}/${work.w_file}`;
+                html += `
+                    <div class="work-item">
+                        <div class="work-item-content">
+                            <input type="checkbox" class="work-item-checkbox" data-subject="${subject}" data-work-id="${work.w_id}" onchange="updateGlobalActionButtons()">
+                            <span class="work-item-icon">${work.icon}</span>
+                            <a href="/packages/${path}" target="_blank" class="work-item-name">${work.w_display}</a>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+        }
+        
+        content.innerHTML = html;
+        selectedWorkIds[subject] = [];
+    }
+    
+    function updateGlobalActionButtons() {
+        const allCheckboxes = document.querySelectorAll('.work-item-checkbox');
+        const allChecked = Array.from(allCheckboxes).filter(cb => cb.checked);
+        const checkedCount = allChecked.length;
+        
+        selectedWorkIds['english'] = Array.from(document.querySelectorAll('.work-item-checkbox[data-subject="english"]'))
+            .filter(cb => cb.checked)
+            .map(cb => parseInt(cb.dataset.workId));
+        
+        selectedWorkIds['math'] = Array.from(document.querySelectorAll('.work-item-checkbox[data-subject="math"]'))
+            .filter(cb => cb.checked)
+            .map(cb => parseInt(cb.dataset.workId));
+        
+        const actionButtonsContainer = document.getElementById('actionButtons');
+        
+        if (checkedCount > 0) {
+            actionButtonsContainer.classList.add('visible');
+        } else {
+            actionButtonsContainer.classList.remove('visible');
+        }
+    }
+    
+    async function deleteAllSelected() {
+        const workIds = [...selectedWorkIds['english'], ...selectedWorkIds['math']];
+        if (workIds.length === 0) {
+            alert('Please select at least one item to delete');
+            return;
+        }
+        
+        if (!confirm('Are you sure you want to delete selected items?')) return;
+        
+        for (const w_id of workIds) {
+            try {
+                const res = await fetch(`/api/folder-work/${folderId}/${w_id}?token=${token}`, {
+                    method: 'DELETE'
+                });
+                if (!res.ok) console.error('Error deleting work:', w_id);
+            } catch (e) {
+                console.error('Error deleting work:', e);
+            }
+        }
+        
+        await loadFolderWork();
+    }
+    
+    function openAddModal(subject, type) {
+        currentSubject = subject;
+        currentType = type;
+        const modalId = type === 'packs' ? 'addPackModal' : 'addPdfModal';
+        document.getElementById(modalId).classList.add('show');
+        loadTopics(subject, type);
+    }
+    
+    function closeAddModal() {
+        document.getElementById('addPackModal').classList.remove('show');
+        document.getElementById('addPdfModal').classList.remove('show');
+    }
+    
+    async function loadTopics(subject, type) {
+        try {
+            const res = await fetch(`/api/topics/${subject}?w_type=${type}&token=${token}`);
+            const data = await res.json();
+            const topics = data.topics || [];
+            
+            const selectId = type === 'packs' ? 'packTopicSelect' : 'pdfTopicSelect';
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">-- Select Topic --</option>';
+            topics.forEach(topic => {
+                select.innerHTML += `<option value="${topic}">${topic}</option>`;
+            });
+        } catch (e) {
+            console.error('Error loading topics:', e);
+        }
+    }
+    
+    async function updatePackFiles() {
+        const topic = document.getElementById('packTopicSelect').value;
+        if (!topic) return;
+        
+        try {
+            const res = await fetch(`/api/files/${currentSubject}/${topic}?w_type=packs&token=${token}`);
+            const data = await res.json();
+            const files = data.files || [];
+            
+            const select = document.getElementById('packFileSelect');
+            select.innerHTML = '<option value="">-- Select File --</option>';
+            files.forEach(file => {
+                select.innerHTML += `<option value="${file.w_id}">${file.w_display}</option>`;
+            });
+            select.disabled = false;
+        } catch (e) {
+            console.error('Error loading files:', e);
+        }
+    }
+    
+    async function updatePdfFiles() {
+        const topic = document.getElementById('pdfTopicSelect').value;
+        if (!topic) return;
+        
+        try {
+            const res = await fetch(`/api/files/${currentSubject}/${topic}?w_type=pdfs&token=${token}`);
+            const data = await res.json();
+            const files = data.files || [];
+            
+            const select = document.getElementById('pdfFileSelect');
+            select.innerHTML = '<option value="">-- Select File --</option>';
+            files.forEach(file => {
+                select.innerHTML += `<option value="${file.w_id}">${file.w_display}</option>`;
+            });
+            select.disabled = false;
+        } catch (e) {
+            console.error('Error loading files:', e);
+        }
+    }
+    
+    function updatePackFileSelection() {
+        const fileSelect = document.getElementById('packFileSelect');
+        const button = document.getElementById('addPackBtn');
+        button.disabled = !fileSelect.value;
+    }
+    
+    function updatePdfFileSelection() {
+        const fileSelect = document.getElementById('pdfFileSelect');
+        const button = document.getElementById('addPdfBtn');
+        button.disabled = !fileSelect.value;
+    }
+    
+    async function addWorkToFolder(type) {
+        const selectId = type === 'pack' ? 'packFileSelect' : 'pdfFileSelect';
+        const workId = document.getElementById(selectId).value;
+        
+        if (!workId) {
+            alert('Please select a file');
+            return;
+        }
+        
+        try {
+            const res = await fetch(`/api/folder-work?token=${token}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    folder_id: folderId,
+                    w_id: parseInt(workId)
+                })
+            });
+            
+            if (res.ok) {
+                closeAddModal();
+                await loadFolderWork();
+            } else {
+                const error = await res.json();
+                alert('Error adding work: ' + (error.error || 'Unknown error'));
+            }
+        } catch (e) {
+            console.error('Error:', e);
+            alert('Error adding work: ' + e.message);
+        }
+    }
+    
+    function openMoveModal() {
+        document.getElementById('moveModal').classList.add('show');
+        loadMoveFolders();
+    }
+    
+    function closeMoveModal() {
+        document.getElementById('moveModal').classList.remove('show');
+    }
+    
+    async function loadMoveFolders() {
+        try {
+            const res = await fetch(`/api/users?token=${token}`);
+            const data = await res.json();
+            
+            // Get unique folders with their folder_id
+            const folderMap = {};
+            data.users.forEach(u => {
+                if (!folderMap[u.folder]) {
+                    folderMap[u.folder] = u.folder_id;
+                }
+            });
+            
+            allFolders = Object.entries(folderMap).map(([folder, folder_id]) => ({
+                folder_id,
+                folder
+            }));
+            
+            const select = document.getElementById('moveFolderSelect');
+            select.innerHTML = '<option value="">-- Select Folder --</option>';
+            allFolders.forEach(f => {
+                select.innerHTML += `<option value="${f.folder_id}">${f.folder}</option>`;
+            });
+        } catch (e) {
+            console.error('Error loading folders:', e);
+        }
+    }
+    
+    function updateMoveStudents() {
+        const folderId = document.getElementById('moveFolderSelect').value;
+        if (!folderId) {
+            document.getElementById('moveStudentSelect').disabled = true;
+            return;
+        }
+        
+        const folder = allFolders.find(f => f.folder_id === parseInt(folderId));
+        const students = allFolders
+            .filter(f => f.folder === folder.folder)
+            .map(f => f.student);
+        
+        const select = document.getElementById('moveStudentSelect');
+        select.innerHTML = '<option value="">-- Select Student --</option>';
+        students.forEach(s => {
+            select.innerHTML += `<option value="${s}">${s}</option>`;
+        });
+        select.disabled = false;
+        updateMoveCopyButtons();
+    }
+    
+    function updateMoveCopyButtons() {
+        const student = document.getElementById('moveStudentSelect').value;
+        const copyBtn = document.getElementById('copyBtn');
+        const moveBtn = document.getElementById('moveBtn');
+        
+        const buttonsDisabled = !student;
+        copyBtn.disabled = buttonsDisabled;
+        moveBtn.disabled = buttonsDisabled;
+    }
+    
+    async function performMoveOrCopy(action) {
+        const workIds = [...selectedWorkIds['english'], ...selectedWorkIds['math']];
+        const folderRecord = document.getElementById('moveFolderSelect').value;
+        const studentName = document.getElementById('moveStudentSelect').value;
+        
+        if (!folderRecord || !studentName || workIds.length === 0) {
+            alert('Please select folder, student and items');
+            return;
+        }
+        
+        try {
+            for (const w_id of workIds) {
+                const endpoint = action === 'move' ? 'move' : 'copy';
+                const res = await fetch(`/api/folder-work/${folderId}/${w_id}/${endpoint}?token=${token}&target_folder_id=${folderRecord}&target_student=${studentName}`, {
+                    method: 'POST'
+                });
+                if (!res.ok) console.error('Error during operation:', w_id);
+            }
+            
+            closeMoveModal();
+            await loadFolderWork();
+            alert(`Items ${action}d successfully`);
+        } catch (e) {
+            console.error('Error:', e);
+            alert(`Error during ${action}`);
+        }
+    }
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', loadFolderWork);
+</script>
+{% endblock %}

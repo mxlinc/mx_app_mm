@@ -1,0 +1,13 @@
+{# Subject section for assign page with checkboxes #}
+<div class="section {{ subject_type }}">
+    <div class="section-header">
+        <h3>{{ section_title }}</h3>
+        <div class="section-actions">
+            <a href="#" onclick="event.preventDefault(); openAddModal('{{ subject_type }}', 'packs')" class="add-link">+ add pack</a>
+            <a href="#" onclick="event.preventDefault(); openAddModal('{{ subject_type }}', 'pdfs')" class="add-link">+ add pdf</a>
+        </div>
+    </div>
+    <div id="{{ subject_type }}Content">
+        <p class="placeholder">Loading assignments...</p>
+    </div>
+</div>
