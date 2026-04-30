@@ -8,11 +8,17 @@
 </head>
 <body>
     <div class="container">
-        {{ header_html|safe }}
-        
+        <div class="header">
+            <img src="/static/logo.png" alt="MX Learning" class="header-logo">
+            <div class="header-branding">
+                <h1>Montessori Experience Inc.</h1>
+                <p class="header-punchline">Cultivating lifelong love for learning. Early on.</p>
+            </div>
+        </div>
+
         {% block content %}{% endblock %}
     </div>
-    
+
     {% block scripts %}{% endblock %}
 </body>
 </html>

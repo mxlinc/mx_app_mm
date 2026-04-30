@@ -67,7 +67,10 @@
     
     const folderToken = '{{ folder_token }}';
     
-    async function trackAndOpen(folderId, wId, path) {
+    async function trackAndOpen(el) {
+        const folderId = el.dataset.folderId;
+        const wId = el.dataset.wId;
+        const path = el.dataset.path;
         try {
             await fetch(`/api/folder-work/${folderId}/${wId}/view?token=${folderToken}`, {
                 method: 'POST'

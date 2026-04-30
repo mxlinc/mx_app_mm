@@ -1,5 +1,9 @@
 {# Display a single work item for /folder pages (click to open) #}
-<div class="work-item" onclick="trackAndOpen({{ work.folder_id }}, {{ work.w_id }}, '{{ work.path }}')">
+<div class="work-item"
+     data-folder-id="{{ work.folder_id }}"
+     data-w-id="{{ work.w_id }}"
+     data-path="{{ work.path | e }}"
+     onclick="trackAndOpen(this)">
     <span class="work-item-icon">{% if work.w_type|lower == 'packs' %}📦{% else %}📄{% endif %}</span>
     <div class="work-item-content">
         <a href="#" class="work-item-name">{{ work.w_display }}</a>

@@ -6,8 +6,11 @@ from flask import request, jsonify, send_from_directory, redirect
 
 logger = logging.getLogger(__name__)
 
-# Admin token
-ADMIN_TOKEN = os.environ.get('ADMIN_TOKEN', 'Yabu18300381Neole1x!').strip()
+# Admin token - must be set via ADMIN_TOKEN environment variable
+_raw_token = os.environ.get('ADMIN_TOKEN', '').strip()
+if not _raw_token:
+    logger.warning('ADMIN_TOKEN environment variable is not set; all admin requests will be rejected')
+ADMIN_TOKEN = _raw_token
 
 # Allowed file extensions for packages
 ALLOWED_EXTENSIONS = {

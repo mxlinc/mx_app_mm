@@ -1,5 +1,5 @@
 """Database models for Montessori Manager application"""
-from datetime import datetime
+from datetime import datetime, timezone
 from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
@@ -54,7 +54,7 @@ class MmFolderWork(db.Model):
     
     w_id = db.Column(db.Integer, primary_key=True)
     folder_id = db.Column(db.Integer, primary_key=True)
-    date_uploaded = db.Column(db.DateTime, default=datetime.utcnow)
+    date_uploaded = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     m_views = db.Column(db.Integer, default=0)
     
     def to_dict(self):

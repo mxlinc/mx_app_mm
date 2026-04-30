@@ -925,6 +925,8 @@ body {
 @media (max-width: 1000px) {
     .sections-container { 
         grid-template-columns: 1fr; 
+        margin: 0;
+        padding: 0;
     }
     .section-header { 
         flex-direction: column; 
@@ -935,29 +937,169 @@ body {
     }
     .dashboard {
         grid-template-columns: 1fr;
+        margin: 0;
+        padding: 0;
     }
     .content {
         grid-template-columns: 1fr;
     }
     .student-content {
+        grid-template-columns: 1fr;
+    }
+    .teacher-section .student-content {
         grid-template-columns: 1fr;
     }
 }
 
-@media (max-width: 768px) { 
-    .dashboard { 
-        grid-template-columns: 1fr; 
+@media (max-width: 768px) {
+    /* Prevent horizontal overflow */
+    body {
+        padding: 0;
+        overflow-x: hidden;
     }
+
+    .container {
+        padding: 0 12px;
+        overflow-x: hidden;
+    }
+
+    /* Header: stack logo + branding + buttons vertically */
+    .header {
+        flex-wrap: wrap;
+        padding: 12px 16px;
+        margin: 0 -12px 20px -12px;
+        gap: 10px;
+    }
+
+    .header-logo {
+        height: 44px;
+    }
+
+    .header h1 {
+        font-size: 1em;
+    }
+
+    .header-punchline {
+        font-size: 0.8em;
+    }
+
+    .header-right {
+        width: 100%;
+        margin-left: 0;
+        justify-content: flex-start;
+    }
+
+    /* Student/folder heading: stack title and buttons */
+    .student-heading {
+        flex-wrap: wrap;
+        padding: 16px;
+        margin: 0 -12px 20px -12px;
+        gap: 12px;
+    }
+
+    .student-heading h2 {
+        font-size: 1.2em;
+        flex: 1 1 100%;
+    }
+
+    .heading-buttons {
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    /* Grids collapse to single column */
+    .dashboard {
+        grid-template-columns: 1fr;
+        margin: 0;
+        padding: 0;
+    }
+
     .content {
         grid-template-columns: 1fr;
     }
+
     .student-content {
         grid-template-columns: 1fr;
+        padding: 16px;
+        gap: 20px;
     }
-    .header h1 { 
-        font-size: 1.1em; 
+
+    .teacher-section .student-content {
+        grid-template-columns: 1fr;
+        padding: 16px;
+        gap: 20px;
     }
-    .header-punchline {
-        font-size: 0.85em;
+
+    .sections-container {
+        grid-template-columns: 1fr;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Work items: touch-friendly tap targets */
+    .work-item {
+        padding: 12px 0;
+        min-height: 44px;
+    }
+
+    .work-item-name {
+        font-size: 0.95em;
+    }
+
+    .work-item-meta {
+        font-size: 11px;
+    }
+
+    /* Subject sections inside folder */
+    .subject-section {
+        padding: 16px;
+    }
+
+    .english-section,
+    .math-section {
+        padding-left: 14px;
+    }
+
+    /* Section headers */
+    .teacher-section .section-header {
+        padding: 10px 12px;
+    }
+
+    /* Users/folder content panels */
+    .users-content,
+    .folder-content {
+        margin: 0 -12px;
+        padding: 20px 16px;
+        border-radius: 0;
+    }
+
+    /* Panel adjustments */
+    .panel {
+        padding: 20px 16px;
+    }
+
+    /* Section */
+    .section {
+        padding: 16px;
+    }
+
+    /* Buttons */
+    .action-btn,
+    .show-users-btn,
+    .create-btn {
+        padding: 10px 14px;
+        font-size: 0.9em;
+        min-height: 44px;
+    }
+
+    /* Student items */
+    .student-item {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .student-actions {
+        flex-wrap: wrap;
+        gap: 8px;
     }
 }
