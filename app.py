@@ -578,12 +578,18 @@ def get_folder_work(folder_id):
         
         # Get all work IDs for this folder
         folder_work = db.session.query(MmFolderWork).filter(MmFolderWork.folder_id == folder_id).all()
-        work_ids = [fw.w_id for fw in folder_work]
+        views_by_work = {fw.w_id: (fw.m_views or 0) for fw in folder_work}
+        work_ids = list(views_by_work.keys())
         
         # Get the full work details for these IDs
         if work_ids:
             works = db.session.query(MmWork).filter(MmWork.w_id.in_(work_ids)).all()
-            return jsonify({'works': [w.to_dict() for w in works]}), 200
+            result = []
+            for w in works:
+                d = w.to_dict()
+                d['m_views'] = views_by_work.get(w.w_id, 0)
+                result.append(d)
+            return jsonify({'works': result}), 200
         else:
             return jsonify({'works': []}), 200
     except Exception as e:
