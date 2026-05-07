@@ -394,22 +394,22 @@
             const res = await fetch(`/api/users?token=${token}`);
             const data = await res.json();
             
-            // Get unique folders with their folder_id
-            const folderMap = {};
+            // Store all user rows (needed for student lookup)
+            allFolders = data.users;
+
+            // Get unique folders for the folder dropdown
+            const seen = new Set();
+            const uniqueFolders = [];
             data.users.forEach(u => {
-                if (!folderMap[u.folder]) {
-                    folderMap[u.folder] = u.folder_id;
+                if (!seen.has(u.folder)) {
+                    seen.add(u.folder);
+                    uniqueFolders.push({ folder_id: u.folder_id, folder: u.folder });
                 }
             });
             
-            allFolders = Object.entries(folderMap).map(([folder, folder_id]) => ({
-                folder_id,
-                folder
-            }));
-            
             const select = document.getElementById('moveFolderSelect');
             select.innerHTML = '<option value="">-- Select Folder --</option>';
-            allFolders.forEach(f => {
+            uniqueFolders.forEach(f => {
                 select.innerHTML += `<option value="${f.folder_id}">${f.folder}</option>`;
             });
         } catch (e) {
@@ -424,9 +424,9 @@
             return;
         }
         
-        const folder = allFolders.find(f => f.folder_id === parseInt(folderId));
+        const folderName = allFolders.find(f => f.folder_id === parseInt(folderId))?.folder;
         const students = allFolders
-            .filter(f => f.folder === folder.folder)
+            .filter(f => f.folder === folderName)
             .map(f => f.student);
         
         const select = document.getElementById('moveStudentSelect');
