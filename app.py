@@ -665,6 +665,86 @@ def remove_folder_work(folder_id, w_id):
         logger.error(f"Error removing folder work: {str(e)}")
         return jsonify({'error': f'Error: {str(e)}'}), 500
 
+@app.route('/api/folder-work/<int:folder_id>/<int:w_id>/copy', methods=['POST'])
+def copy_folder_work(folder_id, w_id):
+    """Copy a work item to another folder"""
+    try:
+        token = request.args.get('token', '').strip()
+        if not validate_token(token):
+            return jsonify({'error': 'Unauthorized'}), 401
+
+        target_folder_id = request.args.get('target_folder_id', '').strip()
+        if not target_folder_id:
+            return jsonify({'error': 'target_folder_id is required'}), 400
+        target_folder_id = int(target_folder_id)
+
+        # Check target folder exists
+        target_folder = db.session.query(MmFolder).filter(MmFolder.folder_id == target_folder_id).first()
+        if not target_folder:
+            return jsonify({'error': 'Target folder not found'}), 404
+
+        # Skip if already assigned
+        exists = db.session.query(MmFolderWork).filter(
+            MmFolderWork.folder_id == target_folder_id,
+            MmFolderWork.w_id == w_id
+        ).first()
+        if not exists:
+            new_fw = MmFolderWork(folder_id=target_folder_id, w_id=w_id)
+            db.session.add(new_fw)
+            db.session.commit()
+
+        logger.info(f"Copied work {w_id} from folder {folder_id} to folder {target_folder_id}")
+        return jsonify({'success': True}), 200
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Error copying folder work: {str(e)}")
+        return jsonify({'error': f'Error: {str(e)}'}), 500
+
+
+@app.route('/api/folder-work/<int:folder_id>/<int:w_id>/move', methods=['POST'])
+def move_folder_work(folder_id, w_id):
+    """Move a work item to another folder"""
+    try:
+        token = request.args.get('token', '').strip()
+        if not validate_token(token):
+            return jsonify({'error': 'Unauthorized'}), 401
+
+        target_folder_id = request.args.get('target_folder_id', '').strip()
+        if not target_folder_id:
+            return jsonify({'error': 'target_folder_id is required'}), 400
+        target_folder_id = int(target_folder_id)
+
+        # Check target folder exists
+        target_folder = db.session.query(MmFolder).filter(MmFolder.folder_id == target_folder_id).first()
+        if not target_folder:
+            return jsonify({'error': 'Target folder not found'}), 404
+
+        # Copy to target if not already there
+        exists = db.session.query(MmFolderWork).filter(
+            MmFolderWork.folder_id == target_folder_id,
+            MmFolderWork.w_id == w_id
+        ).first()
+        if not exists:
+            new_fw = MmFolderWork(folder_id=target_folder_id, w_id=w_id)
+            db.session.add(new_fw)
+
+        # Remove from source
+        source_fw = db.session.query(MmFolderWork).filter(
+            MmFolderWork.folder_id == folder_id,
+            MmFolderWork.w_id == w_id
+        ).first()
+        if source_fw:
+            db.session.delete(source_fw)
+
+        db.session.commit()
+        logger.info(f"Moved work {w_id} from folder {folder_id} to folder {target_folder_id}")
+        return jsonify({'success': True}), 200
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Error moving folder work: {str(e)}")
+        return jsonify({'error': f'Error: {str(e)}'}), 500
+
+
 # API: Track work view (increment m_views) - Only from student folder page
 @app.route('/api/folder-work/<int:folder_id>/<int:w_id>/view', methods=['POST'])
 def track_work_view(folder_id, w_id):
