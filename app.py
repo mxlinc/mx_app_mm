@@ -578,8 +578,8 @@ def get_folder_work(folder_id):
         
         # Get all work IDs for this folder
         folder_work = db.session.query(MmFolderWork).filter(MmFolderWork.folder_id == folder_id).all()
-        views_by_work = {fw.w_id: (fw.m_views or 0) for fw in folder_work}
-        work_ids = list(views_by_work.keys())
+        fw_by_work = {fw.w_id: fw for fw in folder_work}
+        work_ids = list(fw_by_work.keys())
         
         # Get the full work details for these IDs
         if work_ids:
@@ -587,7 +587,9 @@ def get_folder_work(folder_id):
             result = []
             for w in works:
                 d = w.to_dict()
-                d['m_views'] = views_by_work.get(w.w_id, 0)
+                fw = fw_by_work.get(w.w_id)
+                d['m_views'] = (fw.m_views or 0) if fw else 0
+                d['date_uploaded'] = fw.date_uploaded.strftime('%d %b').lstrip('0') if fw and fw.date_uploaded else ''
                 result.append(d)
             return jsonify({'works': result}), 200
         else:
