@@ -38,9 +38,17 @@ BASE_PATHS_PDF = {
 BASE_PATH = BASE_PATHS.get(ENVIRONMENT, BASE_PATHS['local'])
 BASE_PATH_PDF = BASE_PATHS_PDF.get(ENVIRONMENT, BASE_PATHS_PDF['local'])
 
+# Base paths by environment - Advanced
+BASE_PATHS_ADVANCED = {
+    'local': r'C:\OneDrive--MEInc\OneDrive\0000 - Montessori Online\advanced',
+    'render': '/data/advanced'
+}
+BASE_PATH_ADVANCED = BASE_PATHS_ADVANCED.get(ENVIRONMENT, BASE_PATHS_ADVANCED['local'])
+
 logger.info(f"Environment: {ENVIRONMENT}")
 logger.info(f"Base path (packs): {BASE_PATH}")
 logger.info(f"Base path (pdfs): {BASE_PATH_PDF}")
+logger.info(f"Base path (advanced): {BASE_PATH_ADVANCED}")
 
 # Security headers middleware
 @app.after_request
@@ -78,6 +86,12 @@ def serve_package(filename):
 def serve_pdfs(filename):
     """Serve PDF files from pdfs directory"""
     return serve_file(filename, BASE_PATH_PDF, 'pdf')
+
+# Serve advanced content
+@app.route('/packages/advanced/<path:filename>')
+def serve_advanced(filename):
+    """Serve advanced content from advanced directory"""
+    return serve_file(filename, BASE_PATH_ADVANCED, 'advanced')
 
 @app.route('/')
 def index():
