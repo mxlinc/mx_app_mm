@@ -67,20 +67,17 @@
     
     const folderToken = '{{ folder_token }}';
     
-    async function trackAndOpen(el) {
+    function trackAndOpen(el) {
         const folderId = el.dataset.folderId;
         const wId = el.dataset.wId;
         const path = el.dataset.path;
-        try {
-            await fetch(`/api/folder-work/${folderId}/${wId}/view?token=${folderToken}`, {
-                method: 'POST'
-            }).catch(err => console.error('Error tracking view:', err));
-            
-            window.open(`/packages/${path}`, '_blank');
-        } catch (error) {
-            console.error('Error:', error);
-            window.open(`/packages/${path}`, '_blank');
-        }
+        // Open immediately (synchronous) to preserve user gesture on iOS Safari.
+        // window.open is blocked if called after an await/async break.
+        const newTab = window.open(`/packages/${path}`, '_blank');
+        // Fire-and-forget tracking in the background
+        fetch(`/api/folder-work/${folderId}/${wId}/view?token=${folderToken}`, {
+            method: 'POST'
+        }).catch(err => console.error('Error tracking view:', err));
     }
 </script>
 {% endblock %}
