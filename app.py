@@ -389,7 +389,8 @@ def _build_work_list(folder_id, folder_work_records, work_dict):
                 'w_file': work.w_file,
                 'w_display': work.w_display,
                 'path': f'{work.w_type}/{work.w_sub}/{work.w_topic}/{work.w_file}',
-                'date_uploaded': fw.date_uploaded.strftime('%b %d, %Y') if fw.date_uploaded else 'N/A',
+                'date_uploaded': fw.date_uploaded.strftime('%b %d') if fw.date_uploaded else '',
+                'm_views': fw.m_views or 0,
                 'folder_id': folder_id
             })
     return work_list

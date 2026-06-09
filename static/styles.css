@@ -581,6 +581,28 @@ body {
     white-space: nowrap;
 }
 
+.work-item--new {
+    background: rgba(255, 220, 100, 0.18);
+    border-left: 3px solid #f0a500;
+    padding-left: 7px;
+    border-radius: 3px;
+}
+
+.work-item-new-badge {
+    display: inline-block;
+    background: #f0a500;
+    color: #fff;
+    font-size: 0.65em;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 1px 6px;
+    border-radius: 8px;
+    vertical-align: middle;
+    margin-left: 6px;
+    line-height: 1.6;
+}
+
 .work-item-meta { 
     font-size: 12px; 
     color: #999; 

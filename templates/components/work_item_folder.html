@@ -1,11 +1,14 @@
 {# Display a single work item for /folder pages (click to open) #}
-<div class="work-item"
+<div class="work-item{% if work.m_views == 0 %} work-item--new{% endif %}"
      data-folder-id="{{ work.folder_id }}"
      data-w-id="{{ work.w_id }}"
      data-path="{{ work.path | e }}"
+     data-m-views="{{ work.m_views }}"
      onclick="trackAndOpen(this)">
     <span class="work-item-icon">{% if work.w_type|lower == 'packs' %}📦{% else %}📄{% endif %}</span>
     <div class="work-item-content">
         <span class="work-item-name">{{ work.w_display }}</span>
+        {% if work.m_views == 0 %}<span class="work-item-new-badge">new</span>{% endif %}
     </div>
+    {% if work.date_uploaded %}<span class="work-item-date">{{ work.date_uploaded }}</span>{% endif %}
 </div>

@@ -74,6 +74,13 @@
         // Open immediately (synchronous) to preserve user gesture on iOS Safari.
         // window.open is blocked if called after an await/async break.
         const newTab = window.open(`/packages/${path}`, '_blank');
+        // Remove "new" highlight immediately on first click
+        if (el.dataset.mViews === '0') {
+            el.dataset.mViews = '1';
+            el.classList.remove('work-item--new');
+            const badge = el.querySelector('.work-item-new-badge');
+            if (badge) badge.remove();
+        }
         // Fire-and-forget tracking in the background
         fetch(`/api/folder-work/${folderId}/${wId}/view?token=${folderToken}`, {
             method: 'POST'
