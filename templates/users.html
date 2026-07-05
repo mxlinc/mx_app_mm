@@ -78,6 +78,8 @@
                 }
             });
             
+            independentStudents.sort((a, b) => a.student.localeCompare(b.student));
+            
             let html = '';
             
             // Render independent students first (with collapsible panel)
