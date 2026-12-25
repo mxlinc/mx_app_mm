@@ -10,13 +10,6 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="{{ url_for('home') }}">
-      <span class="brand-mark">MX</span>
-      <span><strong>mx-work</strong><small>Worksheet repository</small></span>
-    </a>
-    <nav class="header-breadcrumb" aria-label="Breadcrumb">
-      {% block header_breadcrumb %}{% endblock %}
-    </nav>
     <div class="header-actions">
       <a class="header-link" href="{{ url_for('catalog_home') }}">Catalogue</a>
       <a class="header-link" href="{{ url_for('students_page') }}">Students</a>

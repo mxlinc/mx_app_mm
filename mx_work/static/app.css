@@ -140,36 +140,14 @@ a { color: inherit; }
 .site-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 76px;
-  padding: 14px max(24px, calc((100vw - 1180px) / 2));
+  justify-content: flex-end;
+  min-height: 38px;
+  padding: 4px max(24px, calc((100vw - 1180px) / 2));
   border-bottom: 1px solid var(--line);
   background: rgb(255 254 250 / 88%);
   backdrop-filter: blur(12px);
 }
 
-.brand {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  text-decoration: none;
-}
-
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  background: var(--green);
-  color: white;
-  font-weight: 800;
-  letter-spacing: -.04em;
-}
-
-.brand strong, .brand small { display: block; }
-.brand strong { letter-spacing: -.02em; }
-.brand small { color: var(--muted); font-size: .78rem; }
 .header-actions { display: flex; align-items: center; gap: 5px; }
 .header-teacher { display: flex; align-items: center; gap: 4px; margin-left: 7px; }
 .header-teacher span { color: var(--muted); font-size: .7rem; font-weight: 700; }
@@ -184,13 +162,7 @@ a { color: inherit; }
   font-weight: 650;
 }
 .header-breadcrumb {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  justify-content: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: .8rem;
+  display: none;
 }
 .header-breadcrumb a { color: var(--green); font-weight: 700; text-decoration: none; }
 .header-link {
@@ -878,14 +850,6 @@ h2 { margin-bottom: 8px; font-size: clamp(1.8rem, 4vw, 2.5rem); }
 .catalog-flag-empty { visibility: hidden; }
 .catalog-empty { padding: 50px; border: 1px dashed var(--line); border-radius: 16px; color: var(--muted); text-align: center; }
 
-.catalog-quick-heading {
-  display: flex;
-  margin-bottom: 14px;
-  align-items: end;
-  justify-content: space-between;
-  gap: 20px;
-}
-.catalog-quick-heading h1 { margin: 0; font-size: 2rem; }
 .catalog-quick-filter {
   margin-bottom: 14px;
   padding: 12px;

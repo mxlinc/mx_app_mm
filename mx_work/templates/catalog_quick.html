@@ -2,22 +2,7 @@
 
 {% block title %}{{ subject_name }} quick view · mx-work{% endblock %}
 
-{% block header_breadcrumb %}
-  <a href="{{ url_for('catalog_home') }}">Catalogue</a>
-  <span>/</span>
-  <span>{{ subject_name }} quick view</span>
-{% endblock %}
-
 {% block content %}
-<section class="catalog-quick-heading">
-  <div>
-    <p class="eyebrow">Highly readable catalogue</p>
-    <h1>{{ subject_name }} quick view</h1>
-  </div>
-  <a class="button button-secondary button-compact"
-     href="{{ url_for('catalog_subject', subject_slug=subject_slug) }}">Edit catalogue</a>
-</section>
-
 <section class="catalog-quick-filter" aria-label="Filter topics">
   <div class="catalog-quick-filter-heading">
     <strong>Topics</strong>
