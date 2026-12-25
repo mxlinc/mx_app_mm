@@ -15,6 +15,7 @@ set -euo pipefail
 
 SOURCE_DIR="${SOURCE_DIR:-/mnt/c/OneDrive--MEInc/OneDrive/0000 - Montessori Online/work}"
 SOURCE_FOLDER="catalog"
+LOCAL_MX_WORK="${LOCAL_MX_WORK:-C:\\Projects\\mx\\mx-work}"
 REMOTE_HOST="srv-d7nefdok1i2s739k466g@ssh.oregon.render.com"
 REMOTE_PATH="/data"
 SSH_KEY="$HOME/.ssh/render_key"
@@ -59,6 +60,16 @@ echo "Local:  $source_root/{english,math}"
 echo "Remote: $REMOTE_HOST:$REMOTE_PATH/catalog/{english,math}"
 if [ -n "$DELETE" ]; then
     echo "Remote deletion is enabled; review the file list carefully."
+fi
+echo
+
+echo "Checking explicit Render-to-local deletion tombstones..."
+if [ "$MODE" = "apply" ]; then
+    powershell.exe -NoProfile -Command \
+        "Set-Location '$LOCAL_MX_WORK'; python .\\sync_catalog_deletions.py --apply"
+else
+    powershell.exe -NoProfile -Command \
+        "Set-Location '$LOCAL_MX_WORK'; python .\\sync_catalog_deletions.py"
 fi
 echo
 

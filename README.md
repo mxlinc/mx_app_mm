@@ -31,6 +31,11 @@ used by `mx_app_mm`. Preview the exact transfer first:
 wsl bash /mnt/c/Projects/mx_app_mm/sync-render-catalog.sh --dry-run
 ```
 
+The command first reads `work.pdf_deletions` and previews explicit PDF/thumbnail
+deletions made on Render. With `--apply`, those exact local OneDrive files are
+removed before missing/changed catalog files are uploaded. Arbitrary missing
+database rows are never treated as deletions.
+
 After review, apply it:
 
 ```bash
