@@ -10,6 +10,8 @@
   previewImage.alt = "";
   preview.appendChild(previewImage);
   document.body.appendChild(preview);
+  const thumbnailToggle = document.querySelector("#catalog-show-thumbnails");
+  let thumbnailsEnabled = thumbnailToggle ? thumbnailToggle.checked : false;
 
   const positionPreview = (x, y) => {
     const padding = 14;
@@ -24,6 +26,7 @@
   };
 
   const showPreview = (link, x, y) => {
+    if (!thumbnailsEnabled) return;
     preview.hidden = false;
     if (previewImage.getAttribute("src") !== link.dataset.thumbnailUrl) {
       previewImage.removeAttribute("src");
@@ -31,6 +34,16 @@
     }
     positionPreview(x, y);
   };
+
+  if (thumbnailToggle) {
+    thumbnailToggle.addEventListener("change", () => {
+      thumbnailsEnabled = thumbnailToggle.checked;
+      if (!thumbnailsEnabled) {
+        preview.hidden = true;
+        previewImage.removeAttribute("src");
+      }
+    });
+  }
 
   tree.addEventListener("pointerover", (event) => {
     const link = event.target.closest("a[data-thumbnail-url]");

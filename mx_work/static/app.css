@@ -594,6 +594,17 @@ h2 { margin-bottom: 8px; font-size: clamp(1.8rem, 4vw, 2.5rem); }
 .catalog-edit-error { color: #a33535; }
 .catalog-edit-save-actions { display: flex; gap: 5px; }
 #catalog-collapse-all { margin-left: 4px; }
+.catalog-thumbnail-toggle {
+  margin-left: 2px;
+  white-space: nowrap;
+}
+.catalog-thumbnail-toggle input {
+  width: 14px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0;
+  accent-color: var(--green);
+}
 .catalog-tree { display: grid; gap: 6px; }
 .catalog-topic {
   overflow: hidden;
