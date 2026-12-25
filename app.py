@@ -8,9 +8,11 @@ load_dotenv()
 
 from flask import Flask, send_from_directory, request, jsonify, render_template, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
+from werkzeug.middleware.dispatcher import DispatcherMiddleware
 from config import Config
 from api.models import db, MmWork, MmFolder, MmFolderWork
 from api.utils import validate_token, is_allowed_file, serve_file
+from mx_work.app import app as catalog_manager_app
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -49,6 +51,16 @@ logger.info(f"Environment: {ENVIRONMENT}")
 logger.info(f"Base path (packs): {BASE_PATH}")
 logger.info(f"Base path (pdfs): {BASE_PATH_PDF}")
 logger.info(f"Base path (advanced): {BASE_PATH_ADVANCED}")
+
+if ENVIRONMENT == 'render':
+    catalog_manager_app.config['CATALOG_DIR'] = os.environ.get(
+        'CATALOG_DIR', '/data/catalog'
+    )
+
+app.wsgi_app = DispatcherMiddleware(
+    app.wsgi_app,
+    {'/work': catalog_manager_app}
+)
 
 # Security headers middleware
 @app.after_request

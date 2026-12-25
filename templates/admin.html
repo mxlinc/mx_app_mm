@@ -8,6 +8,7 @@
     <h2>Repository Management</h2>
     <div class="heading-buttons">
         <button class="show-users-btn" onclick="openUploadModal()">Upload PDF</button>
+        <button class="show-users-btn" onclick="window.location.href='/work/?token=' + encodeURIComponent(new URLSearchParams(window.location.search).get('token') || '')">Catalogue</button>
         <button class="show-users-btn" onclick="window.location.href='/users?token=' + new URLSearchParams(window.location.search).get('token')">Show Users</button>
     </div>
 </div>

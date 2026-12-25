@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}mx-work{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('home') }}">
+      <span class="brand-mark">MX</span>
+      <span><strong>mx-work</strong><small>Worksheet repository</small></span>
+    </a>
+    <nav class="header-breadcrumb" aria-label="Breadcrumb">
+      {% block header_breadcrumb %}{% endblock %}
+    </nav>
+    <div class="header-actions">
+      <a class="header-link" href="{{ url_for('catalog_home') }}">Catalogue</a>
+      <a class="header-link" href="{{ url_for('students_page') }}">Students</a>
+      <a class="header-link" href="{{ url_for('assignments_home') }}">Assignment</a>
+      <label class="header-teacher">
+        <span>Teacher</span>
+        <select id="header-teacher">
+          {% for teacher in teacher_options() %}
+            <option{% if teacher == selected_teacher() %} selected{% endif %}>{{ teacher }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>mx-work · Montessori worksheet repository</footer>
+  {% block scripts %}{% endblock %}
+  <script src="{{ url_for('static', filename='teacher_context.js') }}"></script>
+</body>
+</html>

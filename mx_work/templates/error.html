@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Unable to load · mx-work{% endblock %}
+
+{% block content %}
+<section class="error-panel">
+  <p class="eyebrow">Connection problem</p>
+  <h1>mx-work is not ready</h1>
+  <p>{{ message }}</p>
+  <p>Confirm <code>DATABASE_URL</code> is set in <code>mx-work\.env</code>, the database is reachable, and refresh this page.</p>
+  <a class="button button-primary" href="{{ url_for('home') }}">Try again</a>
+</section>
+{% endblock %}

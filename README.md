@@ -2,6 +2,29 @@
 
 A simple Flask webservice that serves static HTML5 Montessori Material packages to students.
 
+## Integrated catalog manager
+
+The `mx-work` catalog manager is mounted at `/work/` in the same Flask service.
+It uses the `work` PostgreSQL schema while the existing Montessori Manager uses
+the `mm` schema.
+
+Access starts from the admin dashboard with the same `ADMIN_TOKEN`. On Render,
+the catalog reads and writes the same persistent disk:
+
+```text
+CATALOG_DIR=/data/catalog
+```
+
+Required disk folders:
+
+```text
+/data/catalog/english/thumbnails
+/data/catalog/math/thumbnails
+```
+
+The existing `/`, `/users`, `/assign`, `/folder/<token>`, `/packages/...`, and
+`/health` routes are unchanged.
+
 ## Features
 - Serves static HTML5 packages from `/packages` directory
 - Shares database with main mx_app

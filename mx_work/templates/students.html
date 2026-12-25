@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Students · mx-work{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="{{ url_for('home') }}">Catalogue</a>
+  <span aria-hidden="true">/</span>
+  <span>Students</span>
+</nav>
+
+<div class="students-page-heading">
+  <button class="button button-primary button-compact" type="button" id="show-add-student">Add student</button>
+</div>
+
+<section class="student-add-panel" id="student-add-panel" hidden>
+  <form id="student-form" class="student-form">
+    <input type="hidden" id="student-id">
+    <input type="hidden" id="student-teacher" value="{{ selected_teacher() }}">
+    <label><span>Student</span><input id="student-name" type="text" maxlength="160" required placeholder="Student name"></label>
+    <label class="student-notes-field"><span>Notes</span><input id="student-notes" type="text" maxlength="1000" placeholder="Optional notes"></label>
+    <label class="student-active-field"><input id="student-active" type="checkbox" checked><span>Active</span></label>
+    <button class="button button-primary button-compact" type="submit" id="save-student">Add student</button>
+    <button class="button button-secondary button-compact" type="button" id="cancel-student-edit">Cancel</button>
+    <span id="student-form-status" class="form-status" role="status" aria-live="polite"></span>
+  </form>
+</section>
+
+<div class="student-toolbar">
+  <strong>{{ selected_teacher() }}'s students</strong>
+  <span id="student-count"></span>
+</div>
+<section class="student-section">
+  <h2>Active</h2>
+  <div id="active-student-list" class="student-list"><div class="loading">Loading students…</div></div>
+</section>
+<section class="student-section inactive-section">
+  <h2>Inactive</h2>
+  <div id="inactive-student-list" class="student-list"></div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='students.js') }}"></script>
+{% endblock %}

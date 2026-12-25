@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Assignments{% if student %} · {{ student.student }}{% endif %} · mx-work{% endblock %}
+
+{% block header_breadcrumb %}
+<a href="{{ url_for('students_page') }}">← Students</a>
+<span aria-hidden="true">/</span>
+<span>{% if student %}{{ student.student }}{% else %}{{ selected_teacher() }}{% endif %}</span>
+{% endblock %}
+
+{% block content %}
+<div
+  id="assignment-page"
+  data-student-id="{{ student.id if student else '' }}"
+  data-student-active="{{ 'true' if student and student.active else 'false' }}"
+>
+  <div class="assignment-page-toolbar">
+    <label class="assignment-student-picker">
+      <span>Student</span>
+      <select id="assignment-student">
+        {% if not context_students %}
+          <option value="">No active students</option>
+        {% endif %}
+        {% for context_student in context_students %}
+          <option value="{{ context_student.id }}"
+                  {% if context_student.id == student.id %}selected{% endif %}>
+            {{ context_student.student }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="assignment-page-actions">
+      <button class="button button-secondary button-compact"
+            id="print-teacher-assignments" type="button">
+        <span class="button-icon" aria-hidden="true">🖨</span> Print
+      </button>
+      <button class="button button-secondary button-compact"
+            id="archive-ready-assignments" type="button">
+        <span class="button-icon" aria-hidden="true">▣</span> Archive
+      </button>
+      <button class="button button-secondary button-compact"
+            id="review-assignments" type="button">
+        <span class="button-icon" aria-hidden="true">▤</span> Review
+      </button>
+    </div>
+  </div>
+
+  <section class="assignment-form-panel" id="assignment-form-panel"{% if not student %} hidden{% endif %}>
+    <div class="assignment-selector">
+      <label><span>Subject</span><select id="assign-subject">
+        <option value="english">English</option>
+        <option value="math">Math</option>
+      </select></label>
+      <label><span>Topic</span><select id="assign-topic"><option value="">Select topic…</option></select></label>
+      <label><span>Subtopic</span><select id="assign-subtopic"><option value="">Topic-level</option></select></label>
+      <label class="worksheet-multi-label"><span>Worksheet</span><select id="assign-worksheet" multiple size="4"><option value="">Select worksheets…</option></select></label>
+      <button class="button button-primary button-compact assignment-submit" type="button" id="assign-work" disabled>Go</button>
+      <span class="assignment-status" id="assignment-status" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="assignment-page-history" aria-label="Assigned worksheets">
+    <div class="assignment-subject-panel assignment-math-panel">
+      <h2>Math</h2>
+      <div id="assignment-math-list"><div class="loading">Loading assignments…</div></div>
+    </div>
+    <div class="assignment-subject-panel assignment-english-panel">
+      <h2>English</h2>
+      <div id="assignment-english-list"><div class="loading">Loading assignments…</div></div>
+    </div>
+  </section>
+
+  <dialog class="assignment-review-dialog" id="assignment-review-dialog">
+    <div class="assignment-review-shell">
+      <header class="assignment-review-header">
+        <div>
+          <span class="eyebrow">Teacher review</span>
+          <h2>{{ selected_teacher() }} assignments</h2>
+        </div>
+        <button class="icon-button" id="close-assignment-review"
+                type="button" aria-label="Close review">×</button>
+      </header>
+      <section class="assignment-review-summary" id="assignment-review-summary"></section>
+      <div class="assignment-review-toolbar">
+        <span>Status</span>
+        <label><input type="checkbox" value="Assigned" checked> Assigned</label>
+        <label><input type="checkbox" value="Ready"> Ready</label>
+        <label><input type="checkbox" value="History"> History</label>
+        <label><input type="checkbox" value="Proposed" checked> Proposed</label>
+        <button class="button button-primary button-compact"
+                id="export-assignment-review" type="button">
+          <span class="button-icon" aria-hidden="true">↓</span> Export CSV
+        </button>
+        <button class="button button-secondary button-compact"
+                id="accept-proposed-assignments" type="button">
+          <span class="button-icon" aria-hidden="true">✓</span> Accept Proposed
+        </button>
+      </div>
+      <div class="assignment-review-list" id="assignment-review-list">
+        <div class="loading">Loading assignments…</div>
+      </div>
+    </div>
+  </dialog>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='assignments.js') }}"></script>
+{% endblock %}

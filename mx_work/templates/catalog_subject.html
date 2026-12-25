@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}{{ subject_name }} · PDF catalog · mx-work{% endblock %}
+
+{% block header_breadcrumb %}
+  <a href="{{ url_for('catalog_home') }}">New catalog</a>
+  <span>/</span>
+  <span>{{ subject_name }}</span>
+{% endblock %}
+
+{% block content %}
+<section class="catalog-edit-toolbar" id="catalog-edit-toolbar">
+  <label class="catalog-selected-label">
+    <span id="catalog-selected-count">0 selected</span>
+    <select id="catalog-move-target" aria-label="Move selected worksheets to"></select>
+  </label>
+  <button class="button button-secondary button-compact" id="catalog-move-selected"
+          type="button" disabled>Move selected</button>
+  <span class="management-divider" aria-hidden="true"></span>
+  <label class="catalog-new-topic-label">
+    <span>New topic</span>
+    <input id="catalog-new-topic" type="text" maxlength="120"
+           placeholder="Topic name">
+  </label>
+  <button class="button button-secondary button-compact" id="catalog-create-topic"
+          type="button" disabled>Move to new topic</button>
+  <span class="catalog-edit-status" id="catalog-edit-status" role="status"
+        aria-live="polite"></span>
+  <div class="catalog-edit-save-actions">
+    <button class="button button-secondary button-compact" id="catalog-edit-cancel"
+            type="button">Cancel</button>
+    <button class="button button-primary button-compact" id="catalog-edit-save"
+            type="button" disabled>Save changes</button>
+  </div>
+  <button class="button button-secondary button-compact" id="catalog-collapse-all"
+          type="button">Collapse all</button>
+</section>
+
+{% if topics %}
+  <section class="catalog-tree" id="catalog-tree" data-subject="{{ subject_slug }}"
+           data-save-url="{{ url_for('save_catalog_subject_organization', subject_slug=subject_slug) }}"
+           aria-label="{{ subject_name }} topics">
+    {% for topic in topics %}
+      <details class="catalog-topic" data-topic-name="{{ topic.name }}"{% if loop.first %} open{% endif %}>
+        <summary>
+          <span class="catalog-sequence">{{ topic.sequence }}</span>
+          <span class="catalog-topic-name-cell">
+            <strong class="catalog-topic-name">{{ topic.name }}</strong>
+            <input class="catalog-topic-name-input" type="text" maxlength="120"
+                   aria-label="Topic name" hidden>
+            <button class="catalog-topic-edit catalog-edit-only" type="button"
+                    title="Edit topic name" aria-label="Edit {{ topic.name }}">✎</button>
+            <button class="catalog-topic-delete catalog-edit-only" type="button"
+                    title="{% if topic.worksheet_count %}Move or delete all PDFs before deleting this topic{% else %}Delete topic{% endif %}"
+                    aria-label="Delete {{ topic.name }}"
+                    {% if topic.worksheet_count %}disabled{% endif %}>🗑</button>
+            <button class="catalog-topic-name-save" type="button" hidden>Save</button>
+            <button class="catalog-topic-name-cancel" type="button" hidden>Cancel</button>
+          </span>
+          <small class="catalog-topic-count">{{ topic.worksheet_count }} files</small>
+        </summary>
+        <div class="catalog-topic-body">
+          {% for subtopic in topic.subtopics %}
+            <section class="catalog-subtopic"
+                     data-subtopic-name="{{ subtopic.name if subtopic.name is not none else '' }}">
+              {% if subtopic.name %}
+                <div class="catalog-subtopic-heading">
+                  <span>{{ subtopic.sequence }}</span>
+                  <h2>{{ subtopic.name }}</h2>
+                </div>
+              {% endif %}
+              <div class="catalog-worksheet-list">
+                {% for worksheet in subtopic.worksheets %}
+                  <div class="catalog-worksheet" data-pdf-id="{{ worksheet.pdf_id }}"
+                       data-rename-url="{{ url_for('save_catalog_worksheet_name_route', subject_slug=subject_slug, pdf_id=worksheet.pdf_id) }}"
+                       data-delete-url="{{ url_for('delete_catalog_worksheet_route', subject_slug=subject_slug, pdf_id=worksheet.pdf_id) }}">
+                    <span class="catalog-row-handle catalog-edit-only" draggable="true"
+                          title="Drag selected worksheets" aria-hidden="true">⋮⋮</span>
+                    <input class="row-checkbox catalog-worksheet-select catalog-edit-only"
+                           type="checkbox" aria-label="Select {{ worksheet.name }}">
+                    <span class="catalog-sequence">{{ worksheet.sequence }}</span>
+                    <div class="catalog-worksheet-name-cell">
+                      <a class="catalog-worksheet-name"
+                         href="{{ url_for('catalog_pdf', pdf_id=worksheet.pdf_id) }}"
+                         data-thumbnail-url="{{ url_for('catalog_thumbnail', pdf_id=worksheet.pdf_id) }}"
+                         target="_blank" rel="noopener">{{ worksheet.name }}</a>
+                      <input class="catalog-worksheet-name-input" type="text" maxlength="255"
+                             aria-label="Worksheet name" hidden>
+                      <button class="catalog-worksheet-edit catalog-edit-only" type="button"
+                              title="Edit worksheet name"
+                              aria-label="Edit {{ worksheet.name }}">✎</button>
+                      <button class="catalog-worksheet-delete catalog-edit-only" type="button"
+                              title="Delete worksheet"
+                              aria-label="Delete {{ worksheet.name }}">🗑</button>
+                      <button class="catalog-worksheet-name-save" type="button" hidden>Save</button>
+                      <button class="catalog-worksheet-name-cancel" type="button" hidden>Cancel</button>
+                    </div>
+                    <code>{{ worksheet.filename }}</code>
+                    <span class="catalog-flag{% if not worksheet.flag %} catalog-flag-empty{% endif %}">
+                      {{ worksheet.flag }}
+                    </span>
+                    <a class="catalog-open-link"
+                       href="{{ url_for('catalog_pdf', pdf_id=worksheet.pdf_id) }}"
+                       data-thumbnail-url="{{ url_for('catalog_thumbnail', pdf_id=worksheet.pdf_id) }}"
+                       target="_blank" rel="noopener" aria-label="Open {{ worksheet.name }}">↗</a>
+                  </div>
+                {% endfor %}
+              </div>
+            </section>
+          {% endfor %}
+        </div>
+      </details>
+    {% endfor %}
+  </section>
+{% else %}
+  <div class="catalog-empty">No {{ subject_name.lower() }} files have been migrated yet.</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='catalog.js') }}"></script>
+{% endblock %}

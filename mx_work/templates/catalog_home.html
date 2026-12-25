@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}PDF catalog · mx-work{% endblock %}
+
+{% block header_breadcrumb %}
+  <span>Catalogue</span>
+{% endblock %}
+
+{% block content %}
+<section class="catalog-intro">
+  <div>
+    <p class="eyebrow">PDF catalog</p>
+    <h1>Subjects</h1>
+  </div>
+  <span class="catalog-file-total">{{ repository.worksheet_count }} files</span>
+</section>
+
+<section class="catalog-subject-grid" aria-label="Catalog subjects">
+  {% for subject in repository.subjects %}
+    <a class="catalog-subject-card catalog-{{ subject.slug }}"
+       href="{{ url_for('catalog_subject', subject_slug=subject.slug) }}">
+      <span class="catalog-subject-mark">
+        {% if subject.slug == "math" %}M{% else %}E{% endif %}
+      </span>
+      <span>
+        <strong>{{ subject.name }}</strong>
+        <small>{{ subject.topic_count }} topics · {{ subject.worksheet_count }} files</small>
+      </span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  {% endfor %}
+</section>
+
+<aside class="catalog-note">
+  <span>Friendly names and teaching order are stored separately from physical filenames.</span>
+</aside>
+{% endblock %}
