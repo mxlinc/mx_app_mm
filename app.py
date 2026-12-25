@@ -60,7 +60,6 @@ if ENVIRONMENT == 'render':
         'PRINT_CATALOG_DIR',
         r'C:\OneDrive--MEInc\OneDrive\0000 - Montessori Online\work\catalog'
     )
-    catalog_manager_app.config['ALLOW_CATALOG_DELETE'] = False
 
 app.wsgi_app = DispatcherMiddleware(
     app.wsgi_app,

@@ -540,6 +540,16 @@ def delete_catalog_worksheet(subject_slug, pdf_id, confirmed=False):
                     shutil.move(str(path), str(staged))
                     staged_files.append((staged, path))
 
+            connection.execute(
+                """
+                INSERT INTO work.pdf_deletions (
+                    pdf_id, subject_folder, filename
+                )
+                VALUES (%s, %s, %s)
+                ON CONFLICT (pdf_id) DO NOTHING
+                """,
+                (row["pdf_id"], row["subject_folder"], row["filename"]),
+            )
             deleted = connection.execute(
                 """
                 DELETE FROM work.pdf_files
