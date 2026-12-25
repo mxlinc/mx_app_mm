@@ -22,6 +22,32 @@ Required disk folders:
 /data/catalog/math/thumbnails
 ```
 
+## Sync the catalog to Render
+
+The catalog is registered locally and then mirrored to the same Render disk
+used by `mx_app_mm`. Preview the exact transfer first:
+
+```bash
+wsl bash /mnt/c/Projects/mx_app_mm/sync-render-catalog.sh --dry-run
+```
+
+After review, apply it:
+
+```bash
+wsl bash /mnt/c/Projects/mx_app_mm/sync-render-catalog.sh --apply
+```
+
+To transfer all PDFs and Math thumbnails first, while skipping roughly 1475
+English thumbnail files, use:
+
+```bash
+wsl bash /mnt/c/Projects/mx_app_mm/sync-render-catalog.sh --dry-run --without-english-thumbnails
+wsl bash /mnt/c/Projects/mx_app_mm/sync-render-catalog.sh --apply --without-english-thumbnails
+```
+
+Deletion is intentionally disabled by default. To reconcile reviewed local
+deletions, preview and then explicitly apply with `--delete`.
+
 The existing `/`, `/users`, `/assign`, `/folder/<token>`, `/packages/...`, and
 `/health` routes are unchanged.
 
