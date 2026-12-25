@@ -105,7 +105,14 @@
       "aria-label",
       `${onHold ? "Remove hold from" : "Put"} ${item.worksheet}${onHold ? "" : " on hold"}`
     );
-    hold.hidden = !["Assigned", "Proposed", "Hold"].includes(item.status);
+    const canToggleHold = ["Assigned", "Proposed", "Hold"].includes(item.status);
+    hold.hidden = false;
+    hold.disabled = !canToggleHold;
+    if (!canToggleHold) {
+      hold.textContent = "";
+      hold.title = "Hold is unavailable for this status";
+      hold.setAttribute("aria-label", "Hold unavailable");
+    }
     hold.addEventListener("click", async () => {
       hold.disabled = true;
       try {
@@ -120,7 +127,6 @@
         hold.disabled = false;
       }
     });
-    row.append(sequence, description, hold, remove);
     const assignmentStatus = document.createElement("span");
     assignmentStatus.className = `assignment-status-badge assignment-status-${item.status.toLowerCase()}`;
     if (item.status === "History") {
@@ -134,7 +140,7 @@
     } else {
       assignmentStatus.textContent = item.status;
     }
-    row.insertBefore(assignmentStatus, remove);
+    row.append(sequence, description, assignmentStatus, hold, remove);
     return row;
   };
 
