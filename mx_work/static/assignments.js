@@ -20,6 +20,7 @@
   const exportReviewButton = document.querySelector("#export-assignment-review");
   const reviewSummary = document.querySelector("#assignment-review-summary");
   const reviewList = document.querySelector("#assignment-review-list");
+  const historyToggle = document.querySelector("#show-assignment-history");
   const appRoot = document.querySelector('meta[name="app-root"]').content.replace(/\/$/, "");
   const appUrl = (path) => `${appRoot}${path}`;
 
@@ -80,7 +81,6 @@
     remove.title = "Delete assignment";
     remove.setAttribute("aria-label", `Delete ${item.worksheet}`);
     remove.addEventListener("click", async () => {
-      if (!window.confirm(`Delete "${item.worksheet}" from this student's assignments?`)) return;
       remove.disabled = true;
       try {
         await requestJson(
@@ -97,7 +97,17 @@
     row.append(sequence, description, remove);
     const assignmentStatus = document.createElement("span");
     assignmentStatus.className = `assignment-status-badge assignment-status-${item.status.toLowerCase()}`;
-    assignmentStatus.textContent = item.status;
+    if (item.status === "History") {
+      const archivedAt = item.archived_at ? new Date(item.archived_at) : null;
+      assignmentStatus.textContent = archivedAt
+        ? new Intl.DateTimeFormat("en-GB", {
+            day: "numeric",
+            month: "short",
+          }).format(archivedAt)
+        : "";
+    } else {
+      assignmentStatus.textContent = item.status;
+    }
     row.insertBefore(assignmentStatus, remove);
     return row;
   };
@@ -107,8 +117,11 @@
     englishList.innerHTML = '<div class="loading">Loading…</div>';
     try {
       const data = await requestJson(`/api/students/${studentId}/assignments`);
-      const math = data.assignments.filter((item) => item.subject === "Math");
-      const english = data.assignments.filter((item) => item.subject !== "Math");
+      const visible = data.assignments.filter(
+        (item) => item.status !== "History" || historyToggle.checked
+      );
+      const math = visible.filter((item) => item.subject === "Math");
+      const english = visible.filter((item) => item.subject !== "Math");
       mathList.replaceChildren(...math.map(renderAssignment));
       englishList.replaceChildren(...english.map(renderAssignment));
       if (!math.length) mathList.innerHTML = '<div class="empty compact-empty">No Math work.</div>';
@@ -185,6 +198,9 @@
   };
 
   subject.addEventListener("change", loadTopics);
+  historyToggle.addEventListener("change", () => {
+    if (studentId) loadAssignments();
+  });
   topic.addEventListener("change", loadSubtopics);
   subtopic.addEventListener("change", loadWorksheets);
   worksheet.addEventListener("change", () => {

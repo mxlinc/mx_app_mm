@@ -26,7 +26,7 @@ from flask import (
 )
 from psycopg.rows import dict_row
 
-from .catalog_thumbnails import catalog_thumbnail_path
+from catalog_thumbnails import catalog_thumbnail_path
 
 
 APP_DIR = Path(__file__).resolve().parent
@@ -80,19 +80,16 @@ class ConfigurationError(RuntimeError):
 def create_app(test_config=None):
     app = Flask(__name__)
     app.config.from_mapping(
-        DATABASE_URL=os.environ.get("CATALOG_DATABASE_URL")
-        or configured_database_url(),
+        DATABASE_URL=configured_database_url(),
         CATALOG_DIR=os.environ.get("CATALOG_DIR", str(DEFAULT_CATALOG_DIR)),
         PRINT_CATALOG_DIR=os.environ.get(
-            "PRINT_CATALOG_DIR",
-            os.environ.get("CATALOG_DIR", str(DEFAULT_CATALOG_DIR)),
+            "PRINT_CATALOG_DIR", os.environ.get("CATALOG_DIR", str(DEFAULT_CATALOG_DIR))
         ),
         ALLOW_CATALOG_DELETE=os.environ.get(
             "ALLOW_CATALOG_DELETE", "true"
         ).casefold()
         in ("1", "true", "yes", "on"),
         SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
-        CATALOG_MANAGER_TOKEN=os.environ.get("ADMIN_TOKEN"),
     )
     if test_config:
         app.config.update(test_config)
@@ -167,20 +164,6 @@ def close_db(_error):
 
 
 def check_csrf():
-    required_token = __import__("flask").current_app.config.get(
-        "CATALOG_MANAGER_TOKEN"
-    )
-    if required_token:
-        submitted_token = (
-            request.args.get("token")
-            or request.headers.get("Authorization", "").replace("Bearer ", "").strip()
-            or session.get("catalog_manager_token")
-        )
-        if not submitted_token or not secrets.compare_digest(
-            submitted_token, required_token
-        ):
-            abort(401, description="Catalog manager access requires a valid admin token.")
-        session["catalog_manager_token"] = submitted_token
     if request.method == "POST":
         submitted = request.headers.get("X-CSRF-Token", "")
         expected = session.get("csrf", "")
@@ -645,7 +628,7 @@ def student_assignments(student_id):
         SELECT id, pdf_id, student_name, collection_type, subject,
                filename, topic, subtopic, worksheet, relative_path,
                status, notes, topic_sequence, subtopic_sequence,
-               worksheet_sequence, assigned_at
+               worksheet_sequence, assigned_at, archived_at
         FROM work.student_assignments
         WHERE student_id = %s
         ORDER BY assigned_at DESC, id DESC
@@ -866,7 +849,8 @@ def teacher_print_archive(teacher, catalog_root, print_catalog_root=None):
                         ) from error
                     if not candidate.is_file():
                         raise ValueError(f"Catalog PDF is missing: {candidate}")
-                    paths.append(str(print_root / relative_path))
+                    print_path = print_root / relative_path
+                    paths.append(str(print_path))
                 package.writestr(base_name, print_conductor_flist(paths))
 
         assignment_ids = [row["id"] for row in rows]
@@ -912,7 +896,8 @@ def archive_ready_assignments(teacher):
         connection.execute(
             """
             UPDATE work.student_assignments
-            SET status = 'History'
+            SET status = 'History',
+                archived_at = CURRENT_TIMESTAMP
             WHERE id = ANY(%s)
             """,
             (ready_ids,),
@@ -1044,7 +1029,7 @@ def assignment_review(teacher, statuses=None):
                assignments.subject, assignments.topic, assignments.subtopic,
                assignments.worksheet, assignments.topic_sequence,
                assignments.subtopic_sequence, assignments.worksheet_sequence,
-               assignments.status, assignments.assigned_at
+               assignments.status, assignments.assigned_at, assignments.archived_at
         FROM work.student_assignments AS assignments
         JOIN work.students AS students
           ON students.id = assignments.student_id
