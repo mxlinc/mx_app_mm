@@ -94,7 +94,32 @@
         remove.disabled = false;
       }
     });
-    row.append(sequence, description, remove);
+    const hold = document.createElement("button");
+    hold.type = "button";
+    hold.className = "assignment-hold";
+    const onHold = item.status === "Hold";
+    hold.textContent = onHold ? "▶" : "✋";
+    hold.title = onHold ? "Remove hold" : "Put assignment on hold";
+    hold.setAttribute(
+      "aria-label",
+      `${onHold ? "Remove hold from" : "Put"} ${item.worksheet}${onHold ? "" : " on hold"}`
+    );
+    hold.hidden = !["Assigned", "Proposed", "Hold"].includes(item.status);
+    hold.addEventListener("click", async () => {
+      hold.disabled = true;
+      try {
+        await requestJson(
+          `/api/students/${studentId}/assignments/${item.id}/hold`,
+          "POST",
+          { hold: !onHold }
+        );
+        await loadAssignments();
+      } catch (error) {
+        status.textContent = error.message;
+        hold.disabled = false;
+      }
+    });
+    row.append(sequence, description, hold, remove);
     const assignmentStatus = document.createElement("span");
     assignmentStatus.className = `assignment-status-badge assignment-status-${item.status.toLowerCase()}`;
     if (item.status === "History") {

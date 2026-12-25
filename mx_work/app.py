@@ -1029,7 +1029,7 @@ def accept_proposed_assignments(teacher):
 def assignment_review(teacher, statuses=None):
     if teacher not in TEACHERS:
         raise ValueError("Select a valid teacher.")
-    allowed_statuses = ("Assigned", "Ready", "History", "Proposed")
+    allowed_statuses = ("Assigned", "Ready", "Hold", "History", "Proposed")
     if statuses is None:
         statuses = list(allowed_statuses)
     if (
@@ -1070,6 +1070,45 @@ def assignment_review(teacher, statuses=None):
         "total": len(rows),
         "student_count": len({row["student_id"] for row in rows}),
     }
+
+
+def set_assignment_hold(student_id, assignment_id, hold):
+    if not isinstance(hold, bool):
+        raise ValueError("Hold must be true or false.")
+    connection = get_db()
+    row = connection.execute(
+        """
+        SELECT status
+        FROM work.student_assignments
+        WHERE id = %s AND student_id = %s
+        FOR UPDATE
+        """,
+        (assignment_id, student_id),
+    ).fetchone()
+    if row is None:
+        raise ValueError("This assignment no longer exists.")
+    current = row["status"]
+    if hold:
+        if current not in ("Assigned", "Proposed"):
+            raise ValueError(
+                f"Only Assigned or Proposed work can be put on Hold; this item is {current}."
+            )
+        next_status = "Hold"
+    else:
+        if current != "Hold":
+            raise ValueError("This assignment is not on Hold.")
+        next_status = "Assigned"
+    connection.execute(
+        """
+        UPDATE work.student_assignments
+        SET status = %s
+        WHERE id = %s AND student_id = %s
+        RETURNING status
+        """,
+        (next_status, assignment_id, student_id),
+    ).fetchone()
+    connection.commit()
+    return next_status
 
 
 
@@ -1418,6 +1457,19 @@ def register_routes(app):
             return jsonify(error="This assignment no longer exists."), 404
         get_db().commit()
         return jsonify(deleted=True)
+
+    @app.post("/api/students/<int:student_id>/assignments/<int:assignment_id>/hold")
+    def hold_student_assignment(student_id, assignment_id):
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict):
+            return jsonify(error="A JSON request body is required."), 400
+        try:
+            status = set_assignment_hold(
+                student_id, assignment_id, payload.get("hold")
+            )
+        except ValueError as error:
+            return jsonify(error=str(error)), 409
+        return jsonify(status=status)
 
     @app.get("/api/assign/catalog/<subject_slug>")
     def catalog_assignment_hierarchy(subject_slug):
