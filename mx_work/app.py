@@ -12,6 +12,8 @@ from io import BytesIO
 from pathlib import Path
 
 import psycopg
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from dotenv import dotenv_values, load_dotenv
 from flask import (
     Flask,
@@ -1072,6 +1074,159 @@ def assignment_review(teacher, statuses=None):
     }
 
 
+def proposal_report_rows(teacher):
+    if teacher not in TEACHERS:
+        raise ValueError("Select a valid teacher.")
+    rows = get_db().execute(
+        """
+        SELECT assignments.id, assignments.student_id, assignments.student_name,
+               assignments.subject, assignments.topic, assignments.subtopic,
+               assignments.worksheet, assignments.topic_sequence,
+               assignments.subtopic_sequence, assignments.worksheet_sequence,
+               assignments.status, assignments.archived_at
+        FROM work.student_assignments AS assignments
+        JOIN work.students AS students
+          ON students.id = assignments.student_id
+        WHERE students.teacher = %s
+          AND assignments.status IN ('History', 'Proposed', 'Hold')
+        ORDER BY lower(assignments.student_name),
+                 CASE assignments.subject WHEN 'Math' THEN 0 ELSE 1 END,
+                 assignments.topic_sequence,
+                 assignments.subtopic_sequence,
+                 assignments.worksheet_sequence,
+                 assignments.id
+        """,
+        (teacher,),
+    ).fetchall()
+    report_rows = []
+    for student_id in sorted(
+        {row["student_id"] for row in rows},
+        key=lambda value: next(
+            row["student_name"].casefold()
+            for row in rows
+            if row["student_id"] == value
+        ),
+    ):
+        student_rows = [row for row in rows if row["student_id"] == student_id]
+        student_name = student_rows[0]["student_name"]
+        for subject in ("Math", "English"):
+            subject_rows = [row for row in student_rows if row["subject"] == subject]
+            if not subject_rows:
+                continue
+            grouped = defaultdict(
+                lambda: {"last": [], "proposed": [], "hold": []}
+            )
+            for row in subject_rows:
+                key = (row["topic_sequence"], row["topic"], row["subtopic_sequence"], row["subtopic"])
+                if row["status"] == "Proposed":
+                    grouped[key]["proposed"].append(row)
+                elif row["status"] == "Hold":
+                    grouped[key]["hold"].append(row)
+                else:
+                    grouped[key]["last"].append(row)
+            for key in sorted(grouped):
+                values = grouped[key]
+                last_rows = values["last"]
+                latest_date = max(
+                    (
+                        row["archived_at"].date()
+                        for row in last_rows
+                        if row["archived_at"] is not None
+                    ),
+                    default=None,
+                )
+                last_rows = [
+                    row for row in last_rows
+                    if latest_date is None
+                    or (
+                        row["archived_at"] is not None
+                        and row["archived_at"].date() == latest_date
+                    )
+                ]
+                row_count = max(
+                    len(last_rows),
+                    len(values["proposed"]),
+                    len(values["hold"]),
+                    1,
+                )
+                for index in range(row_count):
+                    def format_item(items):
+                        if index >= len(items):
+                            return ""
+                        item = items[index]
+                        title = " · ".join(
+                            part for part in (item["topic"], item["subtopic"]) if part
+                        )
+                        return (
+                            f"{subject} · {item['topic_sequence']}."
+                            f"{item['worksheet_sequence']} · {title} · "
+                            f"{item['worksheet']}"
+                        )
+
+                    last = format_item(last_rows)
+                    if last and latest_date is not None:
+                        last = f"{latest_date.strftime('%d %b')} — {last}"
+                    report_rows.append(
+                        {
+                            "student_id": student_id,
+                            "student_name": student_name,
+                            "last": last,
+                            "proposed": format_item(values["proposed"]),
+                            "hold": format_item(values["hold"]),
+                        }
+                    )
+    return report_rows
+
+
+def proposal_report_workbook(teacher):
+    rows = proposal_report_rows(teacher)
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "Proposal Report"
+    sheet.freeze_panes = "B2"
+    sheet.append(["Student", "Last printed", "Proposed", "Hold"])
+    green = "196B4C"
+    pale_green = "E5F2EB"
+    thin = Side(style="thin", color="DCE2DC")
+    for cell in sheet[1]:
+        cell.fill = PatternFill("solid", fgColor=green)
+        cell.font = Font(name="Calibri", size=12, bold=True, color="FFFFFF")
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+    start = 2
+    for row in rows:
+        sheet.append([row["student_name"], row["last"], row["proposed"], row["hold"]])
+        for cell in sheet[sheet.max_row]:
+            cell.font = Font(name="Calibri", size=11)
+            cell.alignment = Alignment(
+                horizontal="left", vertical="center", wrap_text=True
+            )
+            cell.border = Border(bottom=thin)
+    group_starts = []
+    for offset, row in enumerate(rows, start=2):
+        if offset == 2 or row["student_id"] != rows[offset - 3]["student_id"]:
+            group_starts.append(offset)
+    group_starts.append(sheet.max_row + 1)
+    for group_start, group_end in zip(group_starts, group_starts[1:]):
+        if group_end - group_start > 1:
+            sheet.merge_cells(
+                start_row=group_start,
+                start_column=1,
+                end_row=group_end - 1,
+                end_column=1,
+            )
+        student_cell = sheet.cell(group_start, 1)
+        student_cell.fill = PatternFill("solid", fgColor=pale_green)
+        student_cell.font = Font(name="Calibri", size=12, bold=True, color="0E4F38")
+        student_cell.alignment = Alignment(horizontal="center", vertical="center")
+    sheet.column_dimensions["A"].width = 24
+    for column in ("B", "C", "D"):
+        sheet.column_dimensions[column].width = 58
+    sheet.auto_filter.ref = f"A1:D{sheet.max_row}"
+    output = BytesIO()
+    workbook.save(output)
+    output.seek(0)
+    return output
+
 def set_assignment_hold(student_id, assignment_id, hold):
     if not isinstance(hold, bool):
         raise ValueError("Hold must be true or false.")
@@ -1392,6 +1547,23 @@ def register_routes(app):
             mimetype="text/csv",
             as_attachment=True,
             download_name=f"assignments_{safe_manifest_name(current_teacher())}_{timestamp}.csv",
+        )
+
+    @app.get("/api/assignments/proposal-report.xlsx")
+    def export_proposal_report():
+        try:
+            output = proposal_report_workbook(current_teacher())
+        except ValueError as error:
+            return jsonify(error=str(error)), 409
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        return send_file(
+            output,
+            mimetype=(
+                "application/vnd.openxmlformats-officedocument."
+                "spreadsheetml.sheet"
+            ),
+            as_attachment=True,
+            download_name=f"proposal_report_{safe_manifest_name(current_teacher())}_{timestamp}.xlsx",
         )
 
     @app.get("/assignments")

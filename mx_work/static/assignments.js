@@ -15,6 +15,7 @@
   const archiveButton = document.querySelector("#archive-ready-assignments");
   const acceptProposedButton = document.querySelector("#accept-proposed-assignments");
   const reviewButton = document.querySelector("#review-assignments");
+  const proposalReportButton = document.querySelector("#proposal-report");
   const reviewDialog = document.querySelector("#assignment-review-dialog");
   const closeReviewButton = document.querySelector("#close-assignment-review");
   const exportReviewButton = document.querySelector("#export-assignment-review");
@@ -386,6 +387,9 @@
   reviewButton.addEventListener("click", () => {
     reviewDialog.showModal();
     renderReview();
+  });
+  proposalReportButton.addEventListener("click", () => {
+    window.location.assign(appUrl("/api/assignments/proposal-report.xlsx"));
   });
   closeReviewButton.addEventListener("click", () => reviewDialog.close());
   exportReviewButton.addEventListener("click", () => {
