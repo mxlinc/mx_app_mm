@@ -83,6 +83,14 @@ def create_app(test_config=None):
         DATABASE_URL=os.environ.get("CATALOG_DATABASE_URL")
         or configured_database_url(),
         CATALOG_DIR=os.environ.get("CATALOG_DIR", str(DEFAULT_CATALOG_DIR)),
+        PRINT_CATALOG_DIR=os.environ.get(
+            "PRINT_CATALOG_DIR",
+            os.environ.get("CATALOG_DIR", str(DEFAULT_CATALOG_DIR)),
+        ),
+        ALLOW_CATALOG_DELETE=os.environ.get(
+            "ALLOW_CATALOG_DELETE", "true"
+        ).casefold()
+        in ("1", "true", "yes", "on"),
         SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
         CATALOG_MANAGER_TOKEN=os.environ.get("ADMIN_TOKEN"),
     )
@@ -470,6 +478,8 @@ def save_catalog_worksheet_name(subject_slug, pdf_id, worksheet_name):
 
 
 def delete_catalog_worksheet(subject_slug, pdf_id, confirmed=False):
+    if not __import__("flask").current_app.config.get("ALLOW_CATALOG_DELETE", True):
+        raise ValueError("Catalog deletion is disabled in this environment.")
     if subject_slug not in ("english", "math"):
         raise ValueError("Select a valid subject.")
     if not isinstance(pdf_id, int) or isinstance(pdf_id, bool):
@@ -794,7 +804,7 @@ def print_conductor_flist(paths):
     return content
 
 
-def teacher_print_archive(teacher, catalog_root):
+def teacher_print_archive(teacher, catalog_root, print_catalog_root=None):
     if teacher not in TEACHERS:
         raise ValueError("Select a valid teacher.")
     connection = get_db()
@@ -834,6 +844,7 @@ def teacher_print_archive(teacher, catalog_root):
                     stem, suffix = base_name.rsplit(".", 1)
                     base_name = f"{stem}_{used_names[base_name]}.{suffix}"
                 root = Path(catalog_root).resolve()
+                print_root = Path(print_catalog_root or catalog_root)
                 paths = []
                 for relative_path in relative_paths:
                     candidate = (root / relative_path).resolve()
@@ -845,7 +856,7 @@ def teacher_print_archive(teacher, catalog_root):
                         ) from error
                     if not candidate.is_file():
                         raise ValueError(f"Catalog PDF is missing: {candidate}")
-                    paths.append(str(candidate))
+                    paths.append(str(print_root / relative_path))
                 package.writestr(base_name, print_conductor_flist(paths))
 
         assignment_ids = [row["id"] for row in rows]
@@ -1079,6 +1090,9 @@ def register_routes(app):
             subject_slug=subject_slug,
             subject_name=subject_slug.title(),
             topics=topics,
+            allow_catalog_delete=__import__("flask").current_app.config[
+                "ALLOW_CATALOG_DELETE"
+            ],
         )
 
     @app.post("/api/catalog/<subject_slug>/organization")
@@ -1215,6 +1229,7 @@ def register_routes(app):
             archive, filename, assignment_count = teacher_print_archive(
                 current_teacher(),
                 app.config["CATALOG_DIR"],
+                app.config["PRINT_CATALOG_DIR"],
             )
         except ValueError as error:
             return jsonify(error=str(error)), 409

@@ -93,9 +93,11 @@
                       <button class="catalog-worksheet-edit catalog-edit-only" type="button"
                               title="Edit worksheet name"
                               aria-label="Edit {{ worksheet.name }}">✎</button>
+                      {% if allow_catalog_delete %}
                       <button class="catalog-worksheet-delete catalog-edit-only" type="button"
                               title="Delete worksheet"
                               aria-label="Delete {{ worksheet.name }}">🗑</button>
+                      {% endif %}
                       <button class="catalog-worksheet-name-save" type="button" hidden>Save</button>
                       <button class="catalog-worksheet-name-cancel" type="button" hidden>Cancel</button>
                     </div>
