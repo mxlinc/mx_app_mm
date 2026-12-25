@@ -26,7 +26,7 @@ from flask import (
 )
 from psycopg.rows import dict_row
 
-from catalog_thumbnails import catalog_thumbnail_path
+from .catalog_thumbnails import catalog_thumbnail_path
 
 
 APP_DIR = Path(__file__).resolve().parent
@@ -80,7 +80,8 @@ class ConfigurationError(RuntimeError):
 def create_app(test_config=None):
     app = Flask(__name__)
     app.config.from_mapping(
-        DATABASE_URL=configured_database_url(),
+        DATABASE_URL=os.environ.get("CATALOG_DATABASE_URL")
+        or configured_database_url(),
         CATALOG_DIR=os.environ.get("CATALOG_DIR", str(DEFAULT_CATALOG_DIR)),
         PRINT_CATALOG_DIR=os.environ.get(
             "PRINT_CATALOG_DIR", os.environ.get("CATALOG_DIR", str(DEFAULT_CATALOG_DIR))
@@ -90,6 +91,7 @@ def create_app(test_config=None):
         ).casefold()
         in ("1", "true", "yes", "on"),
         SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
+        CATALOG_MANAGER_TOKEN=os.environ.get("ADMIN_TOKEN"),
     )
     if test_config:
         app.config.update(test_config)
@@ -164,6 +166,20 @@ def close_db(_error):
 
 
 def check_csrf():
+    required_token = __import__("flask").current_app.config.get(
+        "CATALOG_MANAGER_TOKEN"
+    )
+    if required_token:
+        submitted_token = (
+            request.args.get("token")
+            or request.headers.get("Authorization", "").replace("Bearer ", "").strip()
+            or session.get("catalog_manager_token")
+        )
+        if not submitted_token or not secrets.compare_digest(
+            submitted_token, required_token
+        ):
+            abort(401, description="Catalog manager access requires a valid admin token.")
+        session["catalog_manager_token"] = submitted_token
     if request.method == "POST":
         submitted = request.headers.get("X-CSRF-Token", "")
         expected = session.get("csrf", "")
