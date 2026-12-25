@@ -313,7 +313,14 @@ h2 { margin-bottom: 8px; font-size: clamp(1.8rem, 4vw, 2.5rem); }
   border-bottom: 1px solid var(--line); font-size: .84rem;
 }
 .assignment-row:nth-child(even) { background: #f8faf8; }
-.assignment-description { overflow: hidden; color: #394b5f; text-overflow: ellipsis; white-space: nowrap; }
+.assignment-description {
+  overflow: hidden;
+  color: #394b5f;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.assignment-description:hover { color: var(--green-dark); text-decoration: underline; }
 .assignment-description small { color: var(--muted); font-size: .72rem; }
 .assignment-delete {
   display: grid;
