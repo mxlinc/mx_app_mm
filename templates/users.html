@@ -7,6 +7,7 @@
 <div class="student-heading">
     <h2>User Management</h2>
     <div class="heading-buttons">
+        <button class="action-btn" onclick="window.location.href='/work/?token=' + encodeURIComponent(new URLSearchParams(window.location.search).get('token') || '')">Catalogue</button>
         <button class="action-btn" onclick="window.location.href='/admin?token=' + new URLSearchParams(window.location.search).get('token')">Repository</button>
         <button class="create-btn" onclick="openCreateModal()">+ Create New</button>
     </div>
