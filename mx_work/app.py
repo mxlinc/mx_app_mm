@@ -1150,27 +1150,29 @@ def proposal_report_rows(teacher):
                     1,
                 )
                 for index in range(row_count):
-                    def format_item(items):
+                    def format_item(items, date=None):
                         if index >= len(items):
                             return ""
                         item = items[index]
                         title = " · ".join(
                             part for part in (item["topic"], item["subtopic"]) if part
                         )
-                        return (
-                            f"{subject} · {item['topic_sequence']}."
-                            f"{item['worksheet_sequence']} · {title} · "
-                            f"{item['worksheet']}"
+                        lines = []
+                        if index == 0:
+                            if date is not None:
+                                lines.append(date.strftime("%d %b"))
+                            lines.append(title)
+                        lines.append(
+                            f"{item['topic_sequence']}."
+                            f"{item['worksheet_sequence']} · {item['worksheet']}"
                         )
+                        return "\n".join(lines)
 
-                    last = format_item(last_rows)
-                    if last and latest_date is not None:
-                        last = f"{latest_date.strftime('%d %b')} — {last}"
                     report_rows.append(
                         {
                             "student_id": student_id,
                             "student_name": student_name,
-                            "last": last,
+                            "last": format_item(last_rows, latest_date),
                             "proposed": format_item(values["proposed"]),
                             "hold": format_item(values["hold"]),
                         }
