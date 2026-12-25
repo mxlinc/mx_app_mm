@@ -17,17 +17,21 @@
 
 <section class="catalog-subject-grid" aria-label="Catalog subjects">
   {% for subject in repository.subjects %}
-    <a class="catalog-subject-card catalog-{{ subject.slug }}"
-       href="{{ url_for('catalog_subject', subject_slug=subject.slug) }}">
-      <span class="catalog-subject-mark">
-        {% if subject.slug == "math" %}M{% else %}E{% endif %}
-      </span>
-      <span>
-        <strong>{{ subject.name }}</strong>
-        <small>{{ subject.topic_count }} topics · {{ subject.worksheet_count }} files</small>
-      </span>
-      <span class="arrow" aria-hidden="true">→</span>
-    </a>
+    <div class="catalog-subject-card catalog-{{ subject.slug }}">
+      <a class="catalog-subject-primary"
+         href="{{ url_for('catalog_subject', subject_slug=subject.slug) }}">
+        <span class="catalog-subject-mark">
+          {% if subject.slug == "math" %}M{% else %}E{% endif %}
+        </span>
+        <span>
+          <strong>{{ subject.name }}</strong>
+          <small>{{ subject.topic_count }} topics · {{ subject.worksheet_count }} files</small>
+        </span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="catalog-quick-link"
+         href="{{ url_for('catalog_quick', subject_slug=subject.slug) }}">Quick View</a>
+    </div>
   {% endfor %}
 </section>
 

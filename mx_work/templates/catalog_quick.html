@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}{{ subject_name }} quick view · mx-work{% endblock %}
+
+{% block header_breadcrumb %}
+  <a href="{{ url_for('catalog_home') }}">Catalogue</a>
+  <span>/</span>
+  <span>{{ subject_name }} quick view</span>
+{% endblock %}
+
+{% block content %}
+<section class="catalog-quick-heading">
+  <div>
+    <p class="eyebrow">Highly readable catalogue</p>
+    <h1>{{ subject_name }} quick view</h1>
+  </div>
+  <a class="button button-secondary button-compact"
+     href="{{ url_for('catalog_subject', subject_slug=subject_slug) }}">Edit catalogue</a>
+</section>
+
+<section class="catalog-quick-filter" aria-label="Filter topics">
+  <div class="catalog-quick-filter-heading">
+    <strong>Topics</strong>
+    <span id="catalog-quick-filter-count"></span>
+  </div>
+  <div class="catalog-quick-filter-options">
+    {% for topic in topics %}
+      <label>
+        <input type="checkbox" value="{{ loop.index0 }}" checked>
+        <span>{{ topic.sequence }} · {{ topic.name }}</span>
+      </label>
+    {% endfor %}
+  </div>
+  <div class="catalog-quick-filter-actions">
+    <button class="button button-secondary button-compact" id="quick-select-all"
+            type="button">Select all</button>
+    <button class="button button-secondary button-compact" id="quick-clear-all"
+            type="button">Clear</button>
+  </div>
+</section>
+
+<section class="catalog-quick-sheet" id="catalog-quick-sheet">
+  {% for topic in topics %}
+    <article class="catalog-quick-topic" data-topic-index="{{ loop.index0 }}">
+      <header>{{ topic.sequence }} · {{ topic.name }}</header>
+      <div class="catalog-quick-rows">
+        {% for subtopic in topic.subtopics %}
+          {% if subtopic.name %}
+            <div class="catalog-quick-subtopic">{{ subtopic.sequence }} · {{ subtopic.name }}</div>
+          {% endif %}
+          {% for worksheet in subtopic.worksheets %}
+            <a class="catalog-quick-row"
+               href="{{ url_for('catalog_pdf', pdf_id=worksheet.pdf_id) }}"
+               target="_blank" rel="noopener">
+              <span>{{ topic.sequence }}.{{ worksheet.sequence }}</span>
+              <strong>{{ worksheet.name }}</strong>
+            </a>
+          {% endfor %}
+        {% endfor %}
+      </div>
+    </article>
+  {% endfor %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='catalog_quick.js') }}"></script>
+{% endblock %}

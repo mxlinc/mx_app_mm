@@ -1302,6 +1302,18 @@ def register_routes(app):
             ],
         )
 
+    @app.get("/catalog/<subject_slug>/quick")
+    def catalog_quick(subject_slug):
+        if subject_slug not in ("english", "math"):
+            abort(404)
+        topics = catalog_hierarchy(subject_slug)
+        return render_template(
+            "catalog_quick.html",
+            subject_slug=subject_slug,
+            subject_name=subject_slug.title(),
+            topics=topics,
+        )
+
     @app.post("/api/catalog/<subject_slug>/organization")
     def save_catalog_subject_organization(subject_slug):
         payload = request.get_json(silent=True)
