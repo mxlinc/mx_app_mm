@@ -20,10 +20,12 @@
   const exportReviewButton = document.querySelector("#export-assignment-review");
   const reviewSummary = document.querySelector("#assignment-review-summary");
   const reviewList = document.querySelector("#assignment-review-list");
+  const appRoot = document.querySelector('meta[name="app-root"]').content.replace(/\/$/, "");
+  const appUrl = (path) => `${appRoot}${path}`;
 
   studentPicker.addEventListener("change", () => {
     if (!studentPicker.value) return;
-    window.location.assign(`/students/${studentPicker.value}/assignments`);
+    window.location.assign(appUrl(`/students/${studentPicker.value}/assignments`));
   });
   if (!studentId) {
     studentPicker.disabled = true;
@@ -32,7 +34,7 @@
   }
 
   const requestJson = async (url, method = "GET", body = null) => {
-    const response = await fetch(url, {
+    const response = await fetch(appUrl(url), {
       method,
       headers: body ? { "Content-Type": "application/json", "X-CSRF-Token": csrfToken } : {},
       body: body ? JSON.stringify(body) : null,
@@ -213,7 +215,7 @@
     printButton.disabled = true;
     printButton.textContent = "Preparing…";
     try {
-      const response = await fetch("/api/assignments/print", {
+      const response = await fetch(appUrl("/api/assignments/print"), {
         method: "POST",
         headers: { "X-CSRF-Token": csrfToken },
       });
@@ -354,7 +356,7 @@
       return;
     }
     const query = new URLSearchParams(statuses.map((value) => ["status", value]));
-    window.location.assign(`/api/assignments/review.csv?${query}`);
+    window.location.assign(appUrl(`/api/assignments/review.csv?${query}`));
   });
   reviewDialog.addEventListener("click", (event) => {
     if (event.target === reviewDialog) reviewDialog.close();

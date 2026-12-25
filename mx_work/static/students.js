@@ -14,10 +14,12 @@
   const cancelEditButton = document.querySelector("#cancel-student-edit");
   const formStatus = document.querySelector("#student-form-status");
   const count = document.querySelector("#student-count");
+  const appRoot = document.querySelector('meta[name="app-root"]').content.replace(/\/$/, "");
+  const appUrl = (path) => `${appRoot}${path}`;
   let students = [];
 
   const requestJson = async (url, method = "GET", body = null) => {
-    const response = await fetch(url, {
+    const response = await fetch(appUrl(url), {
       method,
       headers: body ? { "Content-Type": "application/json", "X-CSRF-Token": csrfToken } : {},
       body: body ? JSON.stringify(body) : null,
@@ -54,7 +56,7 @@
     name.className = "student-name-link";
     name.textContent = student.student;
     if (student.active) {
-      name.href = `/students/${student.id}/assignments`;
+      name.href = appUrl(`/students/${student.id}/assignments`);
       name.title = `Assignments for ${student.student}`;
     }
     const notes = document.createElement("input");

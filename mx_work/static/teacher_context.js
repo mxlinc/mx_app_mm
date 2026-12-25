@@ -1,12 +1,13 @@
 (() => {
   const teacherSelect = document.querySelector("#header-teacher");
   const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+  const appRoot = document.querySelector('meta[name="app-root"]').content.replace(/\/$/, "");
   if (!teacherSelect) return;
 
   teacherSelect.addEventListener("change", async () => {
     teacherSelect.disabled = true;
     try {
-      const response = await fetch("/api/context/teacher", {
+      const response = await fetch(`${appRoot}/api/context/teacher`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
